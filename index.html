@@ -6096,13 +6096,14 @@ function studyLesson(k){
 var sync={st:'init',msg:'',at:'',id:null,db:null,last:''};
 function pack(){var p={};for(var k in S.prog){var g=S.prog[k];p[k]=[g.iv||0,Math.round((g.ef||2.5)*100)/100,g.reps||0,g.due||0,g.lapses||0,g.t||0]}
   return {v:2,prog:p,custom:S.custom,edits:S.edits,ok:S.ok,rev:S.rev||{},set:S.set,game:S.game||{},at:Date.now()}}
+(function(){var _sv=D.save,last='';D.save=function(){try{var g=S.game;if(g){var k=(g.xp||0)+'|'+(g.coins||0)+'|'+(g.gems||0)+'|'+JSON.stringify(g.own||{}).length+'|'+JSON.stringify(g.equip||{}).length+'|'+((g.items&&JSON.stringify(g.items))||'');if(k!==last){last=k;g.mt=Date.now()}}}catch(e){}return _sv.apply(this,arguments)}})();
 function merge(o){if(!o||o.v!==2)return;var ch=false;
   for(var k in o.prog){var a=o.prog[k],g=S.prog[k];if(!g||(a[5]||0)>(g.t||0)){S.prog[k]={iv:a[0],ef:a[1],reps:a[2],due:a[3],lapses:a[4],t:a[5]};ch=true}}
   var ids={};S.custom.forEach(function(c){ids[c.id]=1});(o.custom||[]).forEach(function(c){if(!ids[c.id]){S.custom.push(c);ch=true}});
   for(var e in (o.edits||{})){if(!S.edits[e]){S.edits[e]=o.edits[e];ch=true}}
   for(var q in (o.ok||{})){if(!S.ok[q]){S.ok[q]=o.ok[q];ch=true}}
   var r=rev();for(var d in (o.rev||{})){if((o.rev[d]||0)>(r[d]||0)){r[d]=o.rev[d];ch=true}}
-  var lg=o.game||{},g=S.game=S.game||{};if((lg.xp||0)>(g.xp||0)){S.game=lg;ch=true}
+  var lg=o.game||{},g=S.game=S.game||{};if((lg.mt||0)>(g.mt||0)||((lg.mt||0)===(g.mt||0)&&(lg.xp||0)>(g.xp||0))){S.game=lg;ch=true}
   var fresh=!Object.keys(S.prog).length&&!((S.game||{}).xp);if(o.set){if(fresh){for(var sk in o.set){if(sk!=='syncCode'&&sk!=='dvlb'){S.set[sk]=o.set[sk];ch=true}}}else if(o.set.goal&&!S.set.goal)S.set.goal=o.set.goal}
   if(ch){D.save();D.refresh&&D.refresh()}}
 async function connect(){
@@ -6166,7 +6167,9 @@ var GV='10.12.0';
 function gLoad(cb,er){if(window.firebase&&firebase.auth)return cb();var u=['https://www.gstatic.com/firebasejs/'+GV+'/firebase-app-compat.js','https://www.gstatic.com/firebasejs/'+GV+'/firebase-auth-compat.js'],i=0;
   (function nx(){if(i>=u.length)return cb();var sc=document.createElement('script');sc.src=u[i++];sc.onload=nx;sc.onerror=function(){er(new Error('無法載入登入元件，請確認網路'))};document.head.appendChild(sc)})()}
 function gErr(e){var c=e&&e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '已取消登入';if(c==='auth/unauthorized-domain')return '這個網址還沒加入 Firebase 授權網域';if(c==='auth/operation-not-allowed')return 'Firebase 還沒開啟 Google 登入';if(c==='auth/popup-blocked')return '瀏覽器擋住了登入視窗，請允許彈出視窗後再試';return String(e&&e.message||e)}
-function gLogin(){function say(t){[].forEach.call(document.querySelectorAll('.gmsg'),function(m){m.textContent=t});if(t&&!/^(開啟|同步|登入成功)/.test(t))D.toast(t)}say('開啟登入視窗…');
+function inApp(){var u=navigator.userAgent||'';return /Line\/|FBAN|FBAV|FB_IAB|Instagram|Threads|MicroMessenger|WeChat|Snapchat|TikTok|BytedanceWebview|Twitter|KAKAOTALK|; wv\)/i.test(u)}
+function gLogin(){if(inApp()){var url=location.href.split('#')[0];try{navigator.clipboard.writeText(url)}catch(e){}alert('Google 不允許在 LINE、Instagram、Threads 這類 App 內建的瀏覽器登入。\n\n請改用 Safari 或 Chrome 開啟這個網址再登入（網址已複製）：\n'+url);return}
+  function say(t){[].forEach.call(document.querySelectorAll('.gmsg'),function(m){m.textContent=t});if(t&&!/^(開啟|同步|登入成功)/.test(t))D.toast(t)}say('開啟登入視窗…');
   gLoad(function(){try{if(!firebase.apps.length)firebase.initializeApp({apiKey:CK.key,authDomain:CK.pid+'.firebaseapp.com',projectId:CK.pid});
     firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(function(res){var u=res.user;return u.getIdTokenResult().then(function(tr){
       var L=lbl2();L.tok=tr.token;L.rt=u.refreshToken;L.exp=Date.parse(tr.expirationTime);L.uid=u.uid;L.g=1;L.em=u.email||'';try{localStorage.setItem('dvlb',JSON.stringify(L))}catch(e){}

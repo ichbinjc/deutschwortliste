@@ -49,7 +49,7 @@ svg text{font-family:inherit}
 <div id="lock"><h1 style="font-size:20px">📊 管理後台</h1><p class="note" style="margin:0 0 14px">請輸入管理密碼</p>
 <input type="password" id="pw" placeholder="密碼" autocomplete="off" inputmode="numeric"><p><button class="btn" id="go" style="width:100%">進入</button></p><p><button class="btn" id="dm" style="width:100%;background:#fff;color:#1b2140;border:1px solid #ddd7c8">先看示範資料</button></p><p class="note" id="lm"></p></div>
 <div id="app" hidden>
-<header><h1>📊 德文單字本・後台</h1><span class="badge" id="mode"></span></header>
+<header><h1>📊 德文單字本・後台</h1><span class="badge" id="mode"></span><button class="btn" id="rfh" style="margin-left:auto;padding:4px 12px;min-height:32px;font-size:13px">🔄 重新整理</button><span class="note" id="rft" style="margin-left:8px"></span></header>
 <nav id="tabs"></nav><main id="view"></main></div>
 <script>
 /* ============ 設定區（之後接 Firebase 只要改這裡） ============ */
@@ -249,11 +249,14 @@ function draw(){
   cfBind();sxBind();fdBind();plBind();var ob=$('admoff');if(ob)ob.onclick=function(){try{localStorage.removeItem('dvadmin')}catch(e){}draw()};v.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){rkKey=b.dataset.k;draw()}});
   v.querySelectorAll('th[data-s]').forEach(function(t){t.onclick=function(){var k=t.dataset.s;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=k==='name'||k==='last'?1:-1}draw()}});
   var sq=$('sq');if(sq)sq.oninput=function(){q=sq.value;var p=sq.selectionStart;draw();var n=$('sq');n.focus();n.setSelectionRange(p,p)}}
+function rfNow(){if(DATA.mode!=='live')return Promise.resolve();var t=$('rft');if(t)t.textContent='更新中…';return DATA.live().then(function(d){DB=d;draw();var x=new Date(),p=function(n){return('0'+n).slice(-2)};if($('rft'))$('rft').textContent='已更新 '+p(x.getHours())+':'+p(x.getMinutes())+':'+p(x.getSeconds())}).catch(function(e){if($('rft'))$('rft').textContent='更新失敗：'+(e&&e.message||e)})}
+setInterval(function(){if(!$('app').hidden&&document.visibilityState==='visible'&&DATA.mode==='live'&&tab!=='cf'&&document.activeElement.tagName!=='INPUT')rfNow()},60000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$('app').hidden)rfNow()});
 function enter(live){
   $('lm').textContent=live?'登入中…':'';$('lm').style.color='';
   (live?DATA.live():DATA.demo()).then(function(d){DB=d;$('lock').hidden=true;$('app').hidden=false;
     $('mode').textContent=DATA.mode==='demo'?'示範資料':'即時資料';drawTabs();draw()}).catch(function(e){$('lm').textContent='失敗：'+(e&&e.message||e);$('lm').style.color='#c2334d'})}
 $('go').onclick=function(){if($('pw').value===CONFIG.password){try{localStorage.setItem('dvadmin','1')}catch(e){}enter(true)}else{$('lm').textContent='密碼不對';$('lm').style.color='#c2334d'}};
-$('pw').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
+$('rfh').onclick=rfNow;$('pw').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
 $('dm').onclick=function(){enter(false)};
 </script></body></html>
