@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>德文單字本・管理後台</title>
+<style>
+:root{--bg:#f5f2ea;--sf:#fffdf8;--ink:#1b2140;--mu:#5f657a;--ln:#ddd7c8;--ac:#2563b8;--ac2:#c2334d;--ok:#2c8a57;--gd:#d99a1b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--ln);padding:10px 14px;display:flex;align-items:center;gap:8px}
+header h1{font-size:16px;margin:0;flex:1}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:#fff4d6;color:#9a6700;border:1px solid #ecd48a}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
+nav button{flex:none;border:1px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:99px;padding:7px 14px;font-size:14px;min-height:38px}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{padding:0 14px 40px;max-width:900px;margin:0 auto}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--mu);font-weight:600}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+@media(min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px}
+.kpi b{display:block;font-size:26px;line-height:1.2}.kpi span{font-size:12px;color:var(--mu)}.kpi i{font-style:normal;font-size:12px}
+.up{color:var(--ok)}.dn{color:var(--ac2)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--mu);font-weight:600;cursor:pointer}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.sc{overflow-x:auto}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{border:1px solid var(--ln);background:var(--sf);border-radius:10px;padding:6px 12px;font-size:13px;min-height:36px}
+.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.rk{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.rk:last-child{border:0}
+.rk .no{width:28px;height:28px;border-radius:50%;background:#eee9da;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.rk .no.g1{background:#f6d36b}.rk .no.g2{background:#d7dce3}.rk .no.g3{background:#e6b98a}
+.rk .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .bar{flex:1.2;height:8px;background:#eee9da;border-radius:99px;overflow:hidden}
+.rk .bar i{display:block;height:100%;background:var(--ac);border-radius:99px}
+.rk .v{width:72px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=text],input[type=password]{width:100%;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:16px;background:#fff;color:var(--ink)}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;font-size:15px;min-height:42px}
+#lock{max-width:340px;margin:20vh auto;padding:0 20px;text-align:center}
+.note{font-size:12px;color:var(--mu);margin-top:8px}
+svg text{font-family:inherit}
+.bars{display:flex;flex-direction:column;gap:8px}
+.hb{display:flex;align-items:center;gap:8px;font-size:13px}.hb span{width:96px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .bar{flex:1;height:14px;background:#eee9da;border-radius:6px;overflow:hidden}.hb .bar i{display:block;height:100%;background:var(--ac2);border-radius:6px}
+.hb em{font-style:normal;width:44px;text-align:right;font-variant-numeric:tabular-nums}
+</style></head><body>
+<div id="lock"><h1 style="font-size:20px">📊 管理後台</h1><p class="note" style="margin:0 0 14px">請輸入管理密碼</p>
+<input type="password" id="pw" placeholder="密碼" autocomplete="off" inputmode="numeric"><p><button class="btn" id="go" style="width:100%">進入</button></p><p><button class="btn" id="dm" style="width:100%;background:#fff;color:#1b2140;border:1px solid #ddd7c8">先看示範資料</button></p><p class="note" id="lm"></p></div>
+<div id="app" hidden>
+<header><h1>📊 德文單字本・後台</h1><span class="badge" id="mode"></span></header>
+<nav id="tabs"></nav><main id="view"></main></div>
+<script>
+/* ============ 設定區（之後接 Firebase 只要改這裡） ============ */
+var CONFIG={
+  firebase:{apiKey:"AIzaSyCkAP_xgQSKYI9Rh1w8hb2wF6sw_6riNi8",authDomain:"deutschwortliste.firebaseapp.com",projectId:"deutschwortliste"},
+  password:"0613"
+};
+/* ============ 資料層 ============ */
+var DATA={
+  mode:'demo',
+  demo:function(){DATA.mode='demo';return Promise.resolve(makeDemo())},
+  live:function(){
+    DATA.mode='live';
+    var u='https://firestore.googleapis.com/v1/projects/'+CONFIG.firebase.projectId+'/databases/(default)/documents:runQuery?key='+CONFIG.firebase.apiKey;
+    return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'players'}],limit:2000}})}).then(function(r){return r.json()}).then(function(a){
+      if(!Array.isArray(a))throw new Error((a&&a.error&&a.error.message)||'讀取失敗');
+      var P=a.filter(function(x){return x.document}).map(function(x){var f=x.document.fields||{},n=function(k){return+((f[k]||{}).integerValue||0)},t=function(k){return(f[k]||{}).stringValue||''};
+        var days=((f.days||{}).arrayValue||{}).values||[];
+        return{name:t('name'),coins:n('coins'),gems:n('gems'),words:n('words'),streak:n('streak'),xp:n('xp'),joined:t('joined'),last:t('last'),days:days.map(function(v){return v.stringValue})}});
+      return fromPlayers(P)})
+  }
+};
+function dayDiff(str){if(!str)return 99;var a=new Date(str+'T00:00:00'),b=new Date();b.setHours(0,0,0,0);return Math.round((b-a)/864e5)}
+function ymd(d){var x=new Date(Date.now()-d*864e5),p=function(n){return(n<10?'0':'')+n};return x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate())}
+function fromPlayers(R){
+  var P=R.map(function(p){return{name:p.name||'?',coins:p.coins|0,gems:p.gems|0,words:p.words|0,streak:p.streak|0,xp:p.xp|0,last:dayDiff(p.last),joined:dayDiff(p.joined),days:p.days||[]}});
+  var D=[];for(var d=29;d>=0;d--){var k=ymd(d);D.push({d:d,dau:P.filter(function(p){return p.days.indexOf(k)>=0}).length,nw:P.filter(function(p){return p.joined===d}).length})}
+  return{players:P,daily:D,regs:P.length}
+}
+function makeDemo(){
+  var s=7;function r(){s=(s*16807)%2147483647;return s/2147483647}
+  var names=['小明','Anna','阿傑','Mia','Leo','雨涵','Tom','Lena','小美','Max','家豪','Emma','Paul','怡君','Jan','Sophie','阿哲','Nina','Felix','Lisa','宗翰','Clara','Ben','Hanna','志豪','Lukas','Marie','佳穎','Noah','Eva'];
+  var P=names.map(function(n,i){var lv=r();var active=Math.floor(r()*r()*30);return{
+    name:n,coins:Math.round(300+lv*lv*22000),gems:Math.round(lv*lv*lv*38),words:Math.round(40+lv*2400),
+    streak:Math.floor(r()*r()*60),last:active,joined:active+Math.floor(r()*60),xp:Math.round(lv*9000)}});
+  var D=[],base=4;
+  for(var d=29;d>=0;d--){var wk=new Date(Date.now()-d*864e5).getDay();var f=(wk==0||wk==6)?.8:1;
+    var dau=Math.round((base+(29-d)*.12+r()*3)*f);D.push({d:d,dau:dau,nw:Math.round(dau*(.1+r()*.12))})}
+  var games=[['配對遊戲',210],['單字測驗',188],['拼字挑戰',141],['冠詞三選一',132],['記憶翻牌',97],['Boss 戰',88],['單字探險地圖',83],['限時答題',64],['造句排序',41],['連線對戰',22]];
+  var hard=[['die Entschuldigung',14],['der Schmetterling',11],['das Gleichgewicht',10],['sich beschäftigen',9],['die Gesellschaft',8],['verabschieden',8],['der Zusammenhang',7],['allmählich',6]];
+  return{players:P,daily:D,games:games,hard:hard,regs:P.length}
+}
+/* ============ 小工具 ============ */
+function $(i){return document.getElementById(i)}
+function fmt(n){return n.toLocaleString('en-US')}
+function ago(d){return d===0?'今天':d+' 天前'}
+function dstr(d){var x=new Date(Date.now()-d*864e5);return (x.getMonth()+1)+'/'+x.getDate()}
+var DB,tab='ov',rkKey='coins',sortK='last',sortD=1,q='';
+/* ============ 畫面 ============ */
+var TABS=[['ov','總覽'],['rk','排行榜'],['pl','玩家'],['tl','工具'],['sx','熱度統計'],['fd','玩家回饋'],['cf','遊戲設定']];
+function drawTabs(){$('tabs').innerHTML='';TABS.forEach(function(t){var b=document.createElement('button');b.textContent=t[1];b.className=t[0]===tab?'on':'';b.onclick=function(){tab=t[0];drawTabs();draw()};$('tabs').appendChild(b)})}
+function trend(cur,prev){if(!prev)return'';var p=Math.round((cur-prev)/prev*100);return'<i class="'+(p>=0?'up':'dn')+'">'+(p>=0?'▲':'▼')+Math.abs(p)+'% 較昨日</i>'}
+function lineChart(vals,labels,color){
+  var W=640,H=190,pl=30,pb=22,pt=10,pr=8,mx=Math.max.apply(null,vals)*1.15||1,n=vals.length;
+  var x=function(i){return pl+i*(W-pl-pr)/(n-1)},y=function(v){return pt+(H-pt-pb)*(1-v/mx)};
+  var g='';for(var k=0;k<=4;k++){var v=mx*k/4,yy=y(v);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="#ddd7c8" stroke-width="1"/><text x="'+(pl-4)+'" y="'+(yy+4)+'" font-size="10" fill="#5f657a" text-anchor="end">'+Math.round(v)+'</text>'}
+  var pts=vals.map(function(v,i){return x(i)+','+y(v)}).join(' ');
+  var area='M'+x(0)+','+y(0)+' L'+pts.replace(/ /g,' L')+' L'+x(n-1)+','+y(0)+'Z';
+  var xl='';for(var i=0;i<n;i+=Math.ceil(n/6))xl+='<text x="'+x(i)+'" y="'+(H-6)+'" font-size="10" fill="#5f657a" text-anchor="middle">'+labels[i]+'</text>';
+  var dots='<circle cx="'+x(n-1)+'" cy="'+y(vals[n-1])+'" r="4" fill="'+color+'"/><text x="'+(x(n-1)-6)+'" y="'+(y(vals[n-1])-9)+'" font-size="12" font-weight="700" fill="'+color+'" text-anchor="end">'+vals[n-1]+'</text>';
+  return'<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img">'+g+'<path d="'+area+'" fill="'+color+'" opacity=".12"/><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round"/>'+dots+xl+'</svg>'}
+function ov(){
+  var D=DB.daily,t=D[D.length-1],y=D[D.length-2],P=DB.players;
+  var ret=(function(){var old=P.filter(function(p){return p.joined>=7&&p.joined<=14});if(!old.length)return 0;return Math.round(old.filter(function(p){return p.last<=7}).length/old.length*100)})();
+  var wau=P.filter(function(p){return p.last<=6}).length;
+  var h='<div class="kpis">'+
+   '<div class="kpi"><span>今日登入</span><b>'+t.dau+'</b>'+trend(t.dau,y.dau)+'</div>'+
+   '<div class="kpi"><span>今日新玩家</span><b>'+t.nw+'</b>'+trend(t.nw,y.nw)+'</div>'+
+   '<div class="kpi"><span>近 7 日活躍</span><b>'+wau+'</b><i style="color:var(--mu)">共 '+DB.regs+' 位玩家</i></div>'+
+   '<div class="kpi"><span>7 日留存率</span><b>'+ret+'%</b><i style="color:var(--mu)">一週前加入者</i></div></div>';
+  h+='<div class="card"><h2>每日登入人數（近 30 天）</h2>'+lineChart(D.map(function(x){return x.dau}),D.map(function(x){return dstr(x.d)}),'#2563b8')+'</div>';
+  h+='<div class="card"><h2>每日新玩家（近 30 天）</h2>'+lineChart(D.map(function(x){return x.nw}),D.map(function(x){return dstr(x.d)}),'#2c8a57')+'<p class="note">只統計已設定暱稱加入排行榜的玩家；沒設暱稱的人不會出現在這裡。</p></div>';
+  if(!P.length)return h+'<div class="card">還沒有玩家資料。玩家在遊戲大廳設定暱稱並玩一次後就會出現。</div>';var tc=0,tg=0,tw=0;P.forEach(function(p){tc+=p.coins;tg+=p.gems;tw+=p.words});
+  h+='<div class="card"><h2>全體平均</h2><div class="kpis" style="margin:0"><div><span class="note">累積金幣</span><br><b>'+fmt(Math.round(tc/P.length))+'</b></div><div><span class="note">累積鑽石</span><br><b>'+(tg/P.length).toFixed(1)+'</b></div><div><span class="note">已學單字</span><br><b>'+fmt(Math.round(tw/P.length))+'</b></div><div><span class="note">平均連續登入</span><br><b>'+(P.reduce(function(a,p){return a+p.streak},0)/P.length).toFixed(1)+' 天</b></div></div></div>';
+  return h}
+var RK=[['coins','🪙 累積金幣'],['gems','💎 累積鑽石'],['words','📖 單字量'],['streak','🔥 連續登入'],['xp','⭐ 經驗值']];
+function rk(){
+  if(!DB.players.length)return'<div class="card">還沒有玩家資料</div>';var L=DB.players.slice().sort(function(a,b){return b[rkKey]-a[rkKey]}).slice(0,10),mx=L[0][rkKey]||1;
+  var h='<div class="seg">'+RK.map(function(k){return'<button data-k="'+k[0]+'" class="'+(k[0]===rkKey?'on':'')+'">'+k[1]+'</button>'}).join('')+'</div><div class="card"><h2>前 10 名</h2>';
+  L.forEach(function(p,i){h+='<div class="rk"><div class="no '+(i<3?'g'+(i+1):'')+'">'+(i+1)+'</div><div class="nm">'+esc(p.name)+'</div><div class="bar"><i style="width:'+Math.max(4,p[rkKey]/mx*100)+'%"></i></div><div class="v">'+fmt(p[rkKey])+'</div></div>'});
+  return h+'</div>'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pl(){
+  var C=[['name','暱稱'],['coins','累積金幣'],['gems','累積鑽石'],['words','單字'],['streak','連續'],['last','最後上線']];
+  var L=DB.players.filter(function(p){return!q||p.name.toLowerCase().indexOf(q.toLowerCase())>=0});
+  L.sort(function(a,b){var x=a[sortK],y=b[sortK];return(x>y?1:x<y?-1:0)*sortD});
+  var h='<div class="card"><input type="text" id="sq" placeholder="搜尋暱稱" value="'+esc(q)+'"><div class="sc" style="margin-top:8px"><table><tr>'+C.map(function(c){return'<th class="'+(c[0]=='name'?'':'n')+'" data-s="'+c[0]+'">'+c[1]+(sortK===c[0]?(sortD>0?' ▲':' ▼'):'')+'</th>'}).join('')+'</tr>';
+  L.forEach(function(p){h+='<tr><td>'+esc(p.name)+'</td><td class="n">'+fmt(p.coins)+'</td><td class="n">'+p.gems+'</td><td class="n">'+fmt(p.words)+'</td><td class="n">'+p.streak+'</td><td class="n">'+ago(p.last)+'</td></tr>'});
+  return h+'</table></div><p class="note">共 '+L.length+' 位。點欄位標題可排序。</p></div>'}
+function gm(){
+  var mx=DB.games[0][1],h='<div class="card"><h2>遊戲熱度（近 30 天遊玩次數）</h2><div class="bars">';
+  DB.games.forEach(function(g){h+='<div class="hb"><span>'+g[0]+'</span><div class="bar"><i style="width:'+g[1]/mx*100+'%;background:var(--ac)"></i></div><em>'+g[1]+'</em></div>'});
+  h+='</div></div><div class="card"><h2>最常答錯的單字</h2><div class="bars">';var m2=DB.hard[0][1];
+  DB.hard.forEach(function(g){h+='<div class="hb"><span style="width:140px">'+esc(g[0])+'</span><div class="bar"><i style="width:'+g[1]/m2*100+'%"></i></div><em>'+g[1]+'</em></div>'});
+  return h+'</div></div>'}
+function tl(){var on=false;try{on=localStorage.getItem('dvadmin')==='1'}catch(e){}
+  return '<div class="card"><h3>➕ 新增單字</h3><p>「新增」分頁已從玩家畫面隱藏，只有在這支手機／瀏覽器輸入過後台密碼的人才看得到。</p><p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="index.html?add=1" id="toAdd">前往新增單字</a></p><p id="admst">狀態：'+(on?'此裝置已開啟「新增」分頁':'此裝置尚未開啟（用密碼登入後才會開啟，示範模式不會）')+'</p><p><button class="btn" id="admoff" style="width:100%">在此裝置隱藏「新增」分頁</button></p><p style="font-size:13px;opacity:.8">注意：新增的單字存在這個瀏覽器裡，只有你這台裝置看得到，不會出現在其他玩家的畫面。</p></div>'}
+
+/* ============ 遊戲設定（寫入 Firestore config/game） ============ */
+var CFD={g:{cost:300,cost10:2700,r:[60,28,10,2],pe:10,pl:50,sh:[1,3,8,20],cp:30,ca:40,gp:15,xr:0.9},
+ pm:{c:1.5,g:1.5,d:1.5},
+ rw:{sr:[15,25,40],sc:[20,35,50],sq:[20,30,45],login:[10,15,20,25,30,40,100],daily:40},
+ ev:{luck:{w:16,a:[60,120]},pet:{w:12,a:[40,90]},xp:{w:10},merch:{w:9},gem:{w:4},rev10:{w:10,a:[80,80]},rev20:{w:7,a:[50,50]},play3:{w:10,a:[100,100]},play5:{w:6},story:{w:8}},
+ st:{ac:'#b3261e',ad:'#ef6b61',ff:'',zm:1}};
+var EVN={luck:'🍀 好運降臨',pet:'🐾 寵物小禮物',xp:'📖 靈感湧現（+100經驗）',merch:'🧳 旅行商人（扭蛋券）',gem:'💎 流星雨（💎1）',rev10:'📚 複習10張',rev20:'🔥 複習20張（+券）',play3:'🎮 玩3局',play5:'🏃 玩5局（💎1）',story:'📜 讀故事（扭蛋券）'};
+var CFC=JSON.parse(JSON.stringify(CFD)),CFT=null,CFM='';
+function cfDec(id,v){return '<input type="number" step="0.1" min="0.2" max="10" id="'+id+'" value="'+v+'" style="width:64px;padding:6px;font-size:15px">'}
+function cfNum(id,v,w){return '<input type="number" id="'+id+'" value="'+v+'" style="width:'+(w||72)+'px;padding:6px;font-size:15px">'}
+function cf(){var c=CFC,h='';
+ h+='<div class="card"><h2>🔐 後台登入（Firebase）</h2>';
+ if(CFT)h+='<p>已登入，可以儲存設定。</p>';
+ else h+='<p style="font-size:13px">儲存設定需要 Firebase 的管理者帳號（Email／密碼）。</p><input type="text" id="cfem" value="kenrick613@gmail.com" style="margin-bottom:8px"><input type="password" id="cfpw" placeholder="Firebase 帳號密碼" style="margin-bottom:8px"><button class="btn" id="cfin" style="width:100%">登入</button>';
+ h+='<p id="cfmsg" style="font-size:13px;margin:8px 0 0">'+CFM+'</p></div>';
+ h+='<div class="card"><h2>🎰 扭蛋</h2><p>單抽 '+cfNum('g_cost',c.g.cost)+' 金幣　十連 '+cfNum('g_cost10',c.g.cost10)+'</p><p>機率（會自動換算成 100%）：普通 '+cfNum('g_r0',c.g.r[0],56)+' 稀有 '+cfNum('g_r1',c.g.r[1],56)+' 史詩 '+cfNum('g_r2',c.g.r[2],56)+' 傳說 '+cfNum('g_r3',c.g.r[3],56)+'</p><p>保底：史詩 '+cfNum('g_pe',c.g.pe,56)+' 抽　傳說 '+cfNum('g_pl',c.g.pl,56)+' 抽</p><p>重複轉碎片：普通 '+cfNum('g_s0',c.g.sh[0],50)+' 稀有 '+cfNum('g_s1',c.g.sh[1],50)+' 史詩 '+cfNum('g_s2',c.g.sh[2],50)+' 傳說 '+cfNum('g_s3',c.g.sh[3],50)+'</p><p>普通改出金幣的機率 '+cfNum('g_cp',c.g.cp,56)+'%　金額 '+cfNum('g_ca',c.g.ca,64)+'　稀有改出💎的機率 '+cfNum('g_gp',c.g.gp,56)+'%</p><p>✨限定商品機率（每次轉的機率）：'+cfNum('g_xr',c.g.xr,56)+'%</p></div>';
+ h+='<div class="card"><h2>🏷️ 商品價格倍率</h2><p>角色商店金幣商品 ×'+cfDec('pm_c',c.pm.c)+'　鑽石商品 ×'+cfDec('pm_g',c.pm.g)+'　小屋擺設 ×'+cfDec('pm_d',c.pm.d)+'</p><p class="hint">1 = 原價，1.5 = 貴 50%。扭蛋限定商品不受影響；玩家下次開啟遊戲時生效。</p></div>';
+ h+='<div class="card"><h2>🪙 金幣獎勵</h2><p>讀完故事 A1/A2/B1：'+cfNum('r_sr0',c.rw.sr[0],56)+cfNum('r_sr1',c.rw.sr[1],56)+cfNum('r_sr2',c.rw.sr[2],56)+'</p><p>填空全對 A1/A2/B1：'+cfNum('r_sc0',c.rw.sc[0],56)+cfNum('r_sc1',c.rw.sc[1],56)+cfNum('r_sc2',c.rw.sc[2],56)+'</p><p>測驗全對 A1/A2/B1：'+cfNum('r_sq0',c.rw.sq[0],56)+cfNum('r_sq1',c.rw.sq[1],56)+cfNum('r_sq2',c.rw.sq[2],56)+'</p><p>每日挑戰獎勵：'+cfNum('r_daily',c.rw.daily,64)+'</p><p>登入 1～7 天：'+c.rw.login.map(function(x,i){return cfNum('r_l'+i,x,50)}).join(' ')+'</p></div>';
+ h+='<div class="card"><h2>🎲 每日事件（權重越大越常出現，0＝不出現）</h2>'+Object.keys(EVN).map(function(k){var e=c.ev[k]||{};return '<p>'+EVN[k]+'<br>權重 '+cfNum('e_'+k+'_w',e.w,56)+(e.a?'　金幣 '+cfNum('e_'+k+'_a0',e.a[0],60)+' ～ '+cfNum('e_'+k+'_a1',e.a[1],60):'')+'</p>'}).join('')+'<p style="font-size:13px">事件內容的文字與種類固定，目前可調權重與金幣數量；新設定從隔天的事件開始套用。</p></div>';
+ h+='<div class="card"><h2>🎨 風格</h2><p>主色（淺色模式） <input type="color" id="s_ac" value="'+c.st.ac+'"></p><p>主色（深色模式） <input type="color" id="s_ad" value="'+c.st.ad+'"></p><p>字體 <select id="s_ff" style="padding:6px;font-size:15px">'+[['','預設'],['hei','黑體'],['round','圓體'],['kai','楷體'],['song','宋體']].map(function(o){return '<option value="'+o[0]+'"'+(c.st.ff===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></p><p>整體大小 <input type="range" id="s_zm" min="0.9" max="1.25" step="0.05" value="'+c.st.zm+'"> <span id="s_zmv">'+c.st.zm+'</span></p><p style="font-size:13px">字體用手機內建字型，沒有該字型的裝置會自動用預設。</p></div>';
+ h+='<div class="card"><button class="btn" id="cfsave" style="width:100%;margin-bottom:8px">💾 儲存到雲端（所有玩家下次開啟會套用）</button><button class="btn" id="cfload" style="width:100%;margin-bottom:8px">⬇️ 讀取雲端目前的設定</button><button class="btn" id="cfreset" style="width:100%;background:#8a8f9e">還原為預設值（不會自動儲存）</button></div>';
+ return h}
+function cfRead(){var v=function(i){return $(i)?+$(i).value:0},o=JSON.parse(JSON.stringify(CFD));
+ o.g={cost:v('g_cost'),cost10:v('g_cost10'),r:[v('g_r0'),v('g_r1'),v('g_r2'),v('g_r3')],pe:v('g_pe'),pl:v('g_pl'),sh:[v('g_s0'),v('g_s1'),v('g_s2'),v('g_s3')],cp:v('g_cp'),ca:v('g_ca'),gp:v('g_gp'),xr:v('g_xr')};
+ o.pm={c:v('pm_c'),g:v('pm_g'),d:v('pm_d')};
+ o.rw={sr:[v('r_sr0'),v('r_sr1'),v('r_sr2')],sc:[v('r_sc0'),v('r_sc1'),v('r_sc2')],sq:[v('r_sq0'),v('r_sq1'),v('r_sq2')],daily:v('r_daily'),login:[0,1,2,3,4,5,6].map(function(i){return v('r_l'+i)})};
+ Object.keys(EVN).forEach(function(k){o.ev[k]={w:v('e_'+k+'_w')};if(CFD.ev[k].a)o.ev[k].a=[v('e_'+k+'_a0'),v('e_'+k+'_a1')]});
+ o.st={ac:$('s_ac').value,ad:$('s_ad').value,ff:$('s_ff').value,zm:+$('s_zm').value};return o}
+function cfMsg(m,bad){CFM=m;var e=$('cfmsg');if(e){e.textContent=m;e.style.color=bad?'#c2334d':''}}
+function cfBind(){if(!$('cfsave'))return;var K=CONFIG.firebase.apiKey,P='https://firestore.googleapis.com/v1/projects/'+CONFIG.firebase.projectId+'/databases/(default)/documents/config/game';
+ $('s_zm').oninput=function(){$('s_zmv').textContent=$('s_zm').value};
+ if($('cfin'))$('cfin').onclick=function(){cfMsg('登入中…');fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('cfem').value.trim(),password:$('cfpw').value,returnSecureToken:true})}).then(function(r){return r.json()}).then(function(d){if(!d.idToken)throw new Error((d.error&&d.error.message)||'登入失敗');CFT=d.idToken;CFM='登入成功';draw()}).catch(function(e){cfMsg('登入失敗：'+e.message,true)})};
+ $('cfsave').onclick=function(){if(!CFT){cfMsg('請先登入 Firebase 帳號',true);return}var o=cfRead();cfMsg('儲存中…');fetch(P+'?key='+K).then(function(r){return r.json()}).then(function(d0){var c0={};try{c0=JSON.parse(d0.fields.j.stringValue)}catch(e){}if(c0.mq&&!o.mq)o.mq=c0.mq;if(c0.sea&&!o.sea)o.sea=c0.sea;CFC=o;return fetch(P+'?updateMask.fieldPaths=j&key='+K,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFT},body:JSON.stringify({fields:{j:{stringValue:JSON.stringify(o)}}})})}).then(function(r){return r.json()}).then(function(d){if(d.error)throw new Error(d.error.message);cfMsg('✅ 已儲存。玩家下次開啟遊戲（最多約 10 分鐘內）就會套用。')}).catch(function(e){cfMsg('儲存失敗：'+e.message,true)})};
+ $('cfload').onclick=function(){cfMsg('讀取中…');fetch(P+'?key='+K).then(function(r){return r.json()}).then(function(d){if(d.error)throw new Error(d.error.message);var c=JSON.parse(d.fields.j.stringValue);CFC=JSON.parse(JSON.stringify(CFD));['g','rw','ev','st','pm'].forEach(function(k){if(c[k])Object.keys(c[k]).forEach(function(x){CFC[k][x]=c[k][x]})});CFM='已讀取雲端設定';draw()}).catch(function(e){cfMsg('讀取失敗（可能還沒儲存過）：'+e.message,true)})};
+ $('cfreset').onclick=function(){CFC=JSON.parse(JSON.stringify(CFD));CFM='已還原預設值（記得按儲存才會生效）';draw()}}
+
+/* ============ 熱度統計（讀取 stats 集合） ============ */
+var GN={dash:'冠詞快打',blitz:'對錯快問',balloon:'單字氣球',boss:'Boss 戰',spell:'字母重組',wordle:'單字猜猜樂',hangman:'雪人猜字母',fill:'補字母',spot:'找錯字',hive:'拼字蜂巢',chain:'單字接龍',whack:'單字打地鼠',race:'單字賽車',match:'配對消消樂',memory:'記憶翻牌',sentence:'句子重組',quiz:'選擇題測驗',pic:'看圖猜字',bingo:'單字賓果',err:'句子找錯字',tf:'句子是非題'};
+var SXD=null,SXL=false,SXM='';
+function wkStartJs(){var d=new Date();d.setHours(12);d.setDate(d.getDate()-((d.getDay()+6)%7));var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd}
+function sxAgg(rows){var wk=wkStartJs(),gp={},gt={},wr={},n=0;rows.forEach(function(r){Object.keys(r.gt||{}).forEach(function(k){gt[k]=(gt[k]||0)+r.gt[k]});if(r.wk===wk){n++;Object.keys(r.gp||{}).forEach(function(k){gp[k]=(gp[k]||0)+r.gp[k]});Object.keys(r.wr||{}).forEach(function(k){wr[k]=(wr[k]||0)+r.wr[k]})}});return {gp:gp,gt:gt,wr:wr,n:n,total:rows.length}}
+function sxDemo(){return sxAgg([{wk:wkStartJs(),gp:{dash:12,spell:7,balloon:9,quiz:4},gt:{dash:40,spell:22,balloon:30,quiz:15,boss:6},wr:{'der Tisch':5,'die Rechnung':4,'das Fenster':3,'der Schlüssel':3,'schmecken':2}},{wk:wkStartJs(),gp:{dash:8,match:5},gt:{dash:25,match:11},wr:{'der Tisch':2,'die Prüfung':3}}])}
+function sxLoad(){if(SXL)return;SXL=true;if(DATA.mode==='demo'){SXD=sxDemo();SXL=false;setTimeout(draw,0);return}
+ fetch('https://firestore.googleapis.com/v1/projects/'+CONFIG.firebase.projectId+'/databases/(default)/documents:runQuery?key='+CONFIG.firebase.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'stats'}],limit:2000}})}).then(function(r){return r.json()}).then(function(a){if(!Array.isArray(a))throw new Error((a&&a.error&&a.error.message)||'讀取失敗');
+  var mp=function(f){var o={},m=((f||{}).mapValue||{}).fields||{};Object.keys(m).forEach(function(k){o[k]=+(m[k].integerValue||0)});return o};
+  SXD=sxAgg(a.filter(function(x){return x.document}).map(function(x){var f=x.document.fields||{};return {wk:(f.wk||{}).stringValue||'',gp:mp(f.gp),gt:mp(f.gt),wr:mp(f.wr)}}));SXL=false;draw()}).catch(function(e){SXD={err:e.message};SXL=false;draw()})}
+function sxBar(o,names,max){var ks=Object.keys(o).sort(function(a,b){return o[b]-o[a]}).slice(0,max||10),top=ks.length?o[ks[0]]:1;return ks.map(function(k){return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>'+(names?(names[k]||k):k)+'</span><b>'+o[k]+'</b></div><div style="height:8px;background:#e6e3d8;border-radius:4px"><div style="height:8px;width:'+Math.round(o[k]/top*100)+'%;background:#2563b8;border-radius:4px"></div></div></div>'}).join('')||'<p class="note">還沒有資料</p>'}
+function sx(){if(!SXD){sxLoad();return '<div class="card"><p>載入統計中…</p></div>'}
+ if(SXD.err)return '<div class="card"><p style="color:#c2334d">讀取失敗：'+SXD.err+'</p><p class="note">如果是「權限」問題，請先把新版 firestore.rules 貼到 Firebase 規則。</p></div>';
+ var d=SXD,top=Object.keys(d.wr).sort(function(a,b){return d.wr[b]-d.wr[a]}).slice(0,5),txt=SXM||(top.length?'本週容易錯的單字：'+top.join('、')+'，大家多注意喔！':'');
+ return '<div class="card"><h2>本週（'+wkStartJs()+' 起）統計</h2><p class="note">有上傳統計的玩家：本週 '+d.n+' 人／累計 '+d.total+' 人（只有加入排行榜的玩家才會上傳，且不含暱稱）</p></div>'
+ +'<div class="card"><h2>🎮 本週遊戲熱度（局數）</h2>'+sxBar(d.gp,GN,17)+'</div>'
+ +'<div class="card"><h2>🏁 累計遊戲熱度</h2>'+sxBar(d.gt,GN,17)+'</div>'
+ +'<div class="card"><h2>❌ 本週易錯單字 Top 15</h2>'+sxBar(d.wr,null,15)+'</div>'
+ +'<div class="card"><h2>📢 跑馬燈公告</h2><p class="note">寫好後按下面的按鈕，玩家的大廳和角色商店就會出現這行字（要先在「遊戲設定」分頁登入 Firebase 帳號）。</p><input type="text" id="sxmq" value="'+txt.replace(/"/g,'&quot;')+'" maxlength="120" style="margin-bottom:8px"><button class="btn" id="sxsave" style="width:100%;margin-bottom:8px">📢 寫入跑馬燈並儲存</button><button class="btn" id="sxclr" style="width:100%;background:#8a8f9e">清除公告</button><p id="sxmsg" style="font-size:13px">'+'</p></div>'
+ +'<div class="card"><h2>🎄 賽季日期（測試／提前換季）</h2><p class="note">平常留空，賽季會依玩家手機的日期自動換季（12～2 月冬、3～5 月春、6～8 月夏、9～11 月秋）。想提前讓所有玩家進入下一季，填入該季的日期，例如 2027-03-01，按儲存；要還原就清空後儲存。</p><input type="text" id="sxsea" value="'+(SXS||'')+'" maxlength="10" placeholder="YYYY-MM-DD" style="margin-bottom:8px"><button class="btn" id="sxseas" style="width:100%">儲存賽季日期</button><p id="sxsmsg" style="font-size:13px"></p></div>'}
+var SXS='';
+function sxBind(){if(!$('sxsave'))return;var K=CONFIG.firebase.apiKey,P='https://firestore.googleapis.com/v1/projects/'+CONFIG.firebase.projectId+'/databases/(default)/documents/config/game';
+ function say(m,bad){var e=$('sxmsg');if(e){e.textContent=m;e.style.color=bad?'#c2334d':''}}
+ function put(text){if(!CFT){say('請先到「遊戲設定」分頁登入 Firebase 帳號',true);return}say('儲存中…');
+  fetch(P+'?key='+K).then(function(r){return r.json()}).then(function(d){var c={};try{c=JSON.parse(d.fields.j.stringValue)}catch(e){}c.mq=text;return fetch(P+'?updateMask.fieldPaths=j&key='+K,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFT},body:JSON.stringify({fields:{j:{stringValue:JSON.stringify(c)}}})})}).then(function(r){return r.json()}).then(function(d){if(d.error)throw new Error(d.error.message);say(text?'✅ 已儲存，玩家下次開啟（約 10 分鐘內）會看到':'✅ 已清除公告')}).catch(function(e){say('儲存失敗：'+e.message,true)})}
+ $('sxsave').onclick=function(){SXM=$('sxmq').value;put(SXM.trim())};
+ $('sxseas').onclick=function(){var v=$('sxsea').value.trim(),m=$('sxsmsg');function sy(t,bad){m.textContent=t;m.style.color=bad?'#c2334d':''}if(v&&!/^\d{4}-\d\d-\d\d$/.test(v)){sy('日期格式要像 2027-03-01',true);return}if(!CFT){sy('請先到「遊戲設定」分頁登入 Firebase 帳號',true);return}sy('儲存中…');
+  fetch(P+'?key='+K).then(function(r){return r.json()}).then(function(d){var c={};try{c=JSON.parse(d.fields.j.stringValue)}catch(e){}if(v)c.sea={d:v};else delete c.sea;return fetch(P+'?updateMask.fieldPaths=j&key='+K,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFT},body:JSON.stringify({fields:{j:{stringValue:JSON.stringify(c)}}})})}).then(function(r){return r.json()}).then(function(d){if(d.error)throw new Error(d.error.message);SXS=v;sy(v?'✅ 已儲存，玩家下次開啟（約 10 分鐘內）會套用':'✅ 已還原成依日期自動換季')}).catch(function(e){sy('儲存失敗：'+e.message,true)})};$('sxclr').onclick=function(){SXM='';$('sxmq').value='';put('')}}
+
+/* ============ 玩家回饋（讀取 feedback 集合，需要 Firebase 管理者登入） ============ */
+var FDD=null,FDL=false;
+function fdLoad(){if(FDL)return;FDL=true;
+ if(DATA.mode==='demo'){FDD=[{id:'d1',stars:5,msg:'很好玩！希望多一點恐怖故事',w:'Gespenst',z:'幽靈',t:'2026-12-29'},{id:'d2',stars:4,msg:'接龍的字太少了',w:'',z:'',t:'2026-12-28'},{id:'d3',stars:0,msg:'',w:'Kühlschrank',z:'冰箱',t:'2026-12-28'}];FDL=false;setTimeout(draw,0);return}
+ if(!CFT){FDL=false;FDD={need:1};setTimeout(draw,0);return}
+ fetch('https://firestore.googleapis.com/v1/projects/'+CONFIG.firebase.projectId+'/databases/(default)/documents:runQuery?key='+CONFIG.firebase.apiKey,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFT},body:JSON.stringify({structuredQuery:{from:[{collectionId:'feedback'}],limit:500}})}).then(function(r){return r.json()}).then(function(a){if(!Array.isArray(a))throw new Error((a&&a.error&&a.error.message)||'讀取失敗');
+  FDD=a.filter(function(x){return x.document}).map(function(x){var f=x.document.fields||{},s=function(k){return (f[k]||{}).stringValue||''};return {id:x.document.name.split('/').pop(),stars:+((f.stars||{}).integerValue||0),msg:s('msg'),w:s('w'),z:s('z'),t:s('t')}}).sort(function(p,q){return q.t<p.t?-1:q.t>p.t?1:0});FDL=false;draw()}).catch(function(e){FDD={err:e.message};FDL=false;draw()})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fd(){if(!FDD){fdLoad();return '<div class="card"><p>載入回饋中…</p></div>'}
+ if(FDD.need)return '<div class="card"><p>要看玩家回饋，請先到「遊戲設定」分頁登入 Firebase 管理者帳號，再回到這裡。</p><p class="note">回饋內容是私人的，只有管理者登入後才讀得到。</p></div>';
+ if(FDD.err)return '<div class="card"><p style="color:#c2334d">讀取失敗：'+esc(FDD.err)+'</p><p class="note">請確認已把新版 firestore.rules 貼到 Firebase 規則並發布。</p></div>';
+ var L=FDD,rated=L.filter(function(x){return x.stars>0}),avg=rated.length?(rated.reduce(function(a,x){return a+x.stars},0)/rated.length).toFixed(1):'—';
+ var wc={};L.forEach(function(x){if(x.w){var k=x.w.toLowerCase();(wc[k]=wc[k]||{w:x.w,z:x.z,n:0}).n++;if(x.z&&!wc[k].z)wc[k].z=x.z}});var wl=Object.keys(wc).map(function(k){return wc[k]}).sort(function(a,b){return b.n-a.n});
+ var h='<div class="card"><h2>⭐ 評價</h2><p style="font-size:28px;margin:6px 0"><b>'+avg+'</b> <span class="note">／ 5（'+rated.length+' 人給星，共 '+L.length+' 則回饋）</span></p></div>';
+ h+='<div class="card"><h2>➕ 想新增的單字（'+wl.length+'）</h2>'+(wl.length?wl.map(function(x){return '<div style="margin:6px 0"><b>'+esc(x.w)+'</b> '+esc(x.z)+(x.n>1?' <span class="note">×'+x.n+'</span>':'')+'</div>'}).join(''):'<p class="note">還沒有</p>')+'</div>';
+ h+='<div class="card"><h2>📝 建議（'+L.filter(function(x){return x.msg}).length+'）</h2>'+(L.filter(function(x){return x.msg}).map(function(x){return '<div style="margin:10px 0;padding-bottom:8px;border-bottom:1px solid #e6e3d8"><span class="note">'+esc(x.t)+(x.stars?'　'+'★'.repeat(x.stars):'')+'</span><br>'+esc(x.msg)+'<br><button class="btn fddel" data-id="'+esc(x.id)+'" style="margin-top:6px;padding:4px 10px;min-height:30px;font-size:13px;background:#8a8f9e">刪除</button></div>'}).join('')||'<p class="note">還沒有</p>')+'</div>';
+ return h}
+function fdBind(){document.querySelectorAll('.fddel').forEach(function(b){b.onclick=function(){if(DATA.mode==='demo'||!CFT)return;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='再按一次確認刪除';return}
+  fetch('https://firestore.googleapis.com/v1/projects/'+CONFIG.firebase.projectId+'/databases/(default)/documents/feedback/'+b.dataset.id+'?key='+CONFIG.firebase.apiKey,{method:'DELETE',headers:{'Authorization':'Bearer '+CFT}}).then(function(){FDD=null;draw()})}})}
+function draw(){
+  var v=$('view');v.innerHTML=({ov:ov,rk:rk,pl:pl,tl:tl,cf:cf,sx:sx,fd:fd})[tab]();
+  cfBind();sxBind();fdBind();var ob=$('admoff');if(ob)ob.onclick=function(){try{localStorage.removeItem('dvadmin')}catch(e){}draw()};v.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){rkKey=b.dataset.k;draw()}});
+  v.querySelectorAll('th[data-s]').forEach(function(t){t.onclick=function(){var k=t.dataset.s;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=k==='name'||k==='last'?1:-1}draw()}});
+  var sq=$('sq');if(sq)sq.oninput=function(){q=sq.value;var p=sq.selectionStart;draw();var n=$('sq');n.focus();n.setSelectionRange(p,p)}}
+function enter(live){
+  $('lm').textContent=live?'登入中…':'';$('lm').style.color='';
+  (live?DATA.live():DATA.demo()).then(function(d){DB=d;$('lock').hidden=true;$('app').hidden=false;
+    $('mode').textContent=DATA.mode==='demo'?'示範資料':'即時資料';drawTabs();draw()}).catch(function(e){$('lm').textContent='失敗：'+(e&&e.message||e);$('lm').style.color='#c2334d'})}
+$('go').onclick=function(){if($('pw').value===CONFIG.password){try{localStorage.setItem('dvadmin','1')}catch(e){}enter(true)}else{$('lm').textContent='密碼不對';$('lm').style.color='#c2334d'}};
+$('pw').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
+$('dm').onclick=function(){enter(false)};
+</script></body></html>
