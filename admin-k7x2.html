@@ -68,14 +68,14 @@ var DATA={
       if(!Array.isArray(a))throw new Error((a&&a.error&&a.error.message)||'讀取失敗');
       var P=a.filter(function(x){return x.document}).map(function(x){var f=x.document.fields||{},n=function(k){return+((f[k]||{}).integerValue||0)},t=function(k){return(f[k]||{}).stringValue||''};
         var days=((f.days||{}).arrayValue||{}).values||[];
-        return{name:t('name'),coins:n('coins'),gems:n('gems'),words:n('words'),streak:n('streak'),xp:n('xp'),joined:t('joined'),last:t('last'),days:days.map(function(v){return v.stringValue})}});
+        return{id:x.document.name.split('/').pop(),name:t('name'),coins:n('coins'),gems:n('gems'),words:n('words'),streak:n('streak'),xp:n('xp'),joined:t('joined'),last:t('last'),days:days.map(function(v){return v.stringValue})}});
       return fromPlayers(P)})
   }
 };
 function dayDiff(str){if(!str)return 99;var a=new Date(str+'T00:00:00'),b=new Date();b.setHours(0,0,0,0);return Math.round((b-a)/864e5)}
 function ymd(d){var x=new Date(Date.now()-d*864e5),p=function(n){return(n<10?'0':'')+n};return x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate())}
 function fromPlayers(R){
-  var P=R.map(function(p){return{name:p.name||'?',coins:p.coins|0,gems:p.gems|0,words:p.words|0,streak:p.streak|0,xp:p.xp|0,last:dayDiff(p.last),joined:dayDiff(p.joined),days:p.days||[]}});
+  var P=R.map(function(p){return{id:p.id||'',name:p.name||'?',coins:p.coins|0,gems:p.gems|0,words:p.words|0,streak:p.streak|0,xp:p.xp|0,last:dayDiff(p.last),joined:dayDiff(p.joined),days:p.days||[]}});
   var D=[];for(var d=29;d>=0;d--){var k=ymd(d);D.push({d:d,dau:P.filter(function(p){return p.days.indexOf(k)>=0}).length,nw:P.filter(function(p){return p.joined===d}).length})}
   return{players:P,daily:D,regs:P.length}
 }
@@ -137,8 +137,8 @@ function pl(){
   var L=DB.players.filter(function(p){return!q||p.name.toLowerCase().indexOf(q.toLowerCase())>=0});
   L.sort(function(a,b){var x=a[sortK],y=b[sortK];return(x>y?1:x<y?-1:0)*sortD});
   var h='<div class="card"><input type="text" id="sq" placeholder="搜尋暱稱" value="'+esc(q)+'"><div class="sc" style="margin-top:8px"><table><tr>'+C.map(function(c){return'<th class="'+(c[0]=='name'?'':'n')+'" data-s="'+c[0]+'">'+c[1]+(sortK===c[0]?(sortD>0?' ▲':' ▼'):'')+'</th>'}).join('')+'</tr>';
-  L.forEach(function(p){h+='<tr><td>'+esc(p.name)+'</td><td class="n">'+fmt(p.coins)+'</td><td class="n">'+p.gems+'</td><td class="n">'+fmt(p.words)+'</td><td class="n">'+p.streak+'</td><td class="n">'+ago(p.last)+'</td></tr>'});
-  return h+'</table></div><p class="note">共 '+L.length+' 位。點欄位標題可排序。</p></div>'}
+  var can=DATA.mode==='live'&&CFT;L.forEach(function(p){h+='<tr><td>'+esc(p.name)+(can&&p.id?' <button class="btn pldel" data-id="'+esc(p.id)+'" style="margin-left:6px;padding:2px 8px;min-height:26px;font-size:12px;background:#8a8f9e">刪除</button>':'')+'</td><td class="n">'+fmt(p.coins)+'</td><td class="n">'+p.gems+'</td><td class="n">'+fmt(p.words)+'</td><td class="n">'+p.streak+'</td><td class="n">'+ago(p.last)+'</td></tr>'});
+  return h+'</table></div><p class="note">共 '+L.length+' 位。點欄位標題可排序。'+(can?'':'要刪除玩家，請先到「設定」頁用管理者帳號登入。')+'</p>'+(can&&DB.players.length?'<p><button class="btn" id="plall" style="background:#c2334d">🗑️ 清空全部玩家（'+DB.players.length+' 位）</button></p><p class="note">刪除的是排行榜上的玩家紀錄，不會影響玩家手機裡的進度；玩家再上線時會重新建立。刪了無法復原。</p>':'')+'</div>'}
 function gm(){
   var mx=DB.games[0][1],h='<div class="card"><h2>遊戲熱度（近 30 天遊玩次數）</h2><div class="bars">';
   DB.games.forEach(function(g){h+='<div class="hb"><span>'+g[0]+'</span><div class="bar"><i style="width:'+g[1]/mx*100+'%;background:var(--ac)"></i></div><em>'+g[1]+'</em></div>'});
@@ -161,7 +161,7 @@ function cfNum(id,v,w){return '<input type="number" id="'+id+'" value="'+v+'" st
 function cf(){var c=CFC,h='';
  h+='<div class="card"><h2>🔐 後台登入（Firebase）</h2>';
  if(CFT)h+='<p>已登入，可以儲存設定。</p>';
- else h+='<p style="font-size:13px">儲存設定需要 Firebase 的管理者帳號（Email／密碼）。</p><input type="text" id="cfem" value="kenrick613@gmail.com" style="margin-bottom:8px"><input type="password" id="cfpw" placeholder="Firebase 帳號密碼" style="margin-bottom:8px"><button class="btn" id="cfin" style="width:100%">登入</button>';
+ else h+='<p style="font-size:13px">儲存設定需要 Firebase 的管理者帳號（Email／密碼）。</p><input type="text" id="cfem" value="kenrick613@gmail.com" style="margin-bottom:8px"><input type="password" id="cfpw" placeholder="Firebase 帳號密碼" style="margin-bottom:8px"><button class="btn" id="cfin" style="width:100%">登入</button><p style="text-align:center;margin:10px 0 4px;font-size:13px">或</p><button class="btn" id="cfg" style="width:100%;background:#fff;color:#1b2140;border:1px solid #c9c4b3">👤 用 Google 登入（建議）</button>';
  h+='<p id="cfmsg" style="font-size:13px;margin:8px 0 0">'+CFM+'</p></div>';
  h+='<div class="card"><h2>🎰 扭蛋</h2><p>單抽 '+cfNum('g_cost',c.g.cost)+' 金幣　十連 '+cfNum('g_cost10',c.g.cost10)+'</p><p>機率（會自動換算成 100%）：普通 '+cfNum('g_r0',c.g.r[0],56)+' 稀有 '+cfNum('g_r1',c.g.r[1],56)+' 史詩 '+cfNum('g_r2',c.g.r[2],56)+' 傳說 '+cfNum('g_r3',c.g.r[3],56)+'</p><p>保底：史詩 '+cfNum('g_pe',c.g.pe,56)+' 抽　傳說 '+cfNum('g_pl',c.g.pl,56)+' 抽</p><p>重複轉碎片：普通 '+cfNum('g_s0',c.g.sh[0],50)+' 稀有 '+cfNum('g_s1',c.g.sh[1],50)+' 史詩 '+cfNum('g_s2',c.g.sh[2],50)+' 傳說 '+cfNum('g_s3',c.g.sh[3],50)+'</p><p>普通改出金幣的機率 '+cfNum('g_cp',c.g.cp,56)+'%　金額 '+cfNum('g_ca',c.g.ca,64)+'　稀有改出💎的機率 '+cfNum('g_gp',c.g.gp,56)+'%</p><p>✨限定商品機率（每次轉的機率）：'+cfNum('g_xr',c.g.xr,56)+'%</p></div>';
  h+='<div class="card"><h2>🏷️ 商品價格倍率</h2><p>角色商店金幣商品 ×'+cfDec('pm_c',c.pm.c)+'　鑽石商品 ×'+cfDec('pm_g',c.pm.g)+'　小屋擺設 ×'+cfDec('pm_d',c.pm.d)+'</p><p class="hint">1 = 原價，1.5 = 貴 50%。扭蛋限定商品不受影響；玩家下次開啟遊戲時生效。</p></div>';
@@ -179,6 +179,10 @@ function cfRead(){var v=function(i){return $(i)?+$(i).value:0},o=JSON.parse(JSON
 function cfMsg(m,bad){CFM=m;var e=$('cfmsg');if(e){e.textContent=m;e.style.color=bad?'#c2334d':''}}
 function cfBind(){if(!$('cfsave'))return;var K=CONFIG.firebase.apiKey,P='https://firestore.googleapis.com/v1/projects/'+CONFIG.firebase.projectId+'/databases/(default)/documents/config/game';
  $('s_zm').oninput=function(){$('s_zmv').textContent=$('s_zm').value};
+ if($('cfg'))$('cfg').onclick=function(){cfMsg('開啟 Google 登入視窗…');
+  function go(){try{if(!firebase.apps.length)firebase.initializeApp(CONFIG.firebase);firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(function(res){return res.user.getIdToken().then(function(t){
+    if((res.user.email||'')!=='kenrick613@gmail.com')throw new Error('這個 Google 帳號不是管理員（'+(res.user.email||'')+'）');CFT=t;CFM='登入成功';draw()})}).catch(function(e){cfMsg('登入失敗：'+(e&&e.code==='auth/unauthorized-domain'?'這個網址還沒加入 Firebase 授權網域':(e&&e.message||e)),true)})}catch(e){cfMsg('登入失敗：'+e.message,true)}}
+  if(window.firebase&&firebase.auth)return go();var u=['https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js'],i=0;(function nx(){if(i>=u.length)return go();var sc=document.createElement('script');sc.src=u[i++];sc.onload=nx;sc.onerror=function(){cfMsg('無法載入登入元件，請確認網路',true)};document.head.appendChild(sc)})()};
  if($('cfin'))$('cfin').onclick=function(){cfMsg('登入中…');fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('cfem').value.trim(),password:$('cfpw').value,returnSecureToken:true})}).then(function(r){return r.json()}).then(function(d){if(!d.idToken)throw new Error((d.error&&d.error.message)||'登入失敗');CFT=d.idToken;CFM='登入成功';draw()}).catch(function(e){cfMsg('登入失敗：'+e.message,true)})};
  $('cfsave').onclick=function(){if(!CFT){cfMsg('請先登入 Firebase 帳號',true);return}var o=cfRead();cfMsg('儲存中…');fetch(P+'?key='+K).then(function(r){return r.json()}).then(function(d0){var c0={};try{c0=JSON.parse(d0.fields.j.stringValue)}catch(e){}if(c0.mq&&!o.mq)o.mq=c0.mq;if(c0.sea&&!o.sea)o.sea=c0.sea;CFC=o;return fetch(P+'?updateMask.fieldPaths=j&key='+K,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFT},body:JSON.stringify({fields:{j:{stringValue:JSON.stringify(o)}}})})}).then(function(r){return r.json()}).then(function(d){if(d.error)throw new Error(d.error.message);cfMsg('✅ 已儲存。玩家下次開啟遊戲（最多約 10 分鐘內）就會套用。')}).catch(function(e){cfMsg('儲存失敗：'+e.message,true)})};
  $('cfload').onclick=function(){cfMsg('讀取中…');fetch(P+'?key='+K).then(function(r){return r.json()}).then(function(d){if(d.error)throw new Error(d.error.message);var c=JSON.parse(d.fields.j.stringValue);CFC=JSON.parse(JSON.stringify(CFD));['g','rw','ev','st','pm'].forEach(function(k){if(c[k])Object.keys(c[k]).forEach(function(x){CFC[k][x]=c[k][x]})});CFM='已讀取雲端設定';draw()}).catch(function(e){cfMsg('讀取失敗（可能還沒儲存過）：'+e.message,true)})};
@@ -230,11 +234,17 @@ function fd(){if(!FDD){fdLoad();return '<div class="card"><p>載入回饋中…<
  h+='<div class="card"><h2>➕ 想新增的單字（'+wl.length+'）</h2>'+(wl.length?wl.map(function(x){return '<div style="margin:6px 0"><b>'+esc(x.w)+'</b> '+esc(x.z)+(x.n>1?' <span class="note">×'+x.n+'</span>':'')+'</div>'}).join(''):'<p class="note">還沒有</p>')+'</div>';
  h+='<div class="card"><h2>📝 建議（'+L.filter(function(x){return x.msg}).length+'）</h2>'+(L.filter(function(x){return x.msg}).map(function(x){return '<div style="margin:10px 0;padding-bottom:8px;border-bottom:1px solid #e6e3d8"><span class="note">'+esc(x.t)+(x.stars?'　'+'★'.repeat(x.stars):'')+'</span><br>'+esc(x.msg)+'<br><button class="btn fddel" data-id="'+esc(x.id)+'" style="margin-top:6px;padding:4px 10px;min-height:30px;font-size:13px;background:#8a8f9e">刪除</button></div>'}).join('')||'<p class="note">還沒有</p>')+'</div>';
  return h}
+function plDel(id){return fetch('https://firestore.googleapis.com/v1/projects/'+CONFIG.firebase.projectId+'/databases/(default)/documents/players/'+id+'?key='+CONFIG.firebase.apiKey,{method:'DELETE',headers:{'Authorization':'Bearer '+CFT}}).then(function(r){if(!r.ok)throw new Error('刪除失敗（'+r.status+'）')})}
+function plReload(){return DATA.live().then(function(d){DB=d;draw()})}
+function plBind(){document.querySelectorAll('.pldel').forEach(function(b){b.onclick=function(){if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='再按一次確認';return}
+  b.textContent='刪除中…';plDel(b.dataset.id).then(plReload).catch(function(e){alert(e.message)})}});
+  var a=$('plall');if(a)a.onclick=function(){if(a.dataset.s!=='1'){a.dataset.s='1';a.textContent='再按一次確認，全部刪除';return}
+  a.textContent='刪除中…';Promise.all(DB.players.filter(function(p){return p.id}).map(function(p){return plDel(p.id)})).then(plReload).catch(function(e){alert(e.message);plReload()})}}
 function fdBind(){document.querySelectorAll('.fddel').forEach(function(b){b.onclick=function(){if(DATA.mode==='demo'||!CFT)return;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='再按一次確認刪除';return}
   fetch('https://firestore.googleapis.com/v1/projects/'+CONFIG.firebase.projectId+'/databases/(default)/documents/feedback/'+b.dataset.id+'?key='+CONFIG.firebase.apiKey,{method:'DELETE',headers:{'Authorization':'Bearer '+CFT}}).then(function(){FDD=null;draw()})}})}
 function draw(){
   var v=$('view');v.innerHTML=({ov:ov,rk:rk,pl:pl,tl:tl,cf:cf,sx:sx,fd:fd})[tab]();
-  cfBind();sxBind();fdBind();var ob=$('admoff');if(ob)ob.onclick=function(){try{localStorage.removeItem('dvadmin')}catch(e){}draw()};v.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){rkKey=b.dataset.k;draw()}});
+  cfBind();sxBind();fdBind();plBind();var ob=$('admoff');if(ob)ob.onclick=function(){try{localStorage.removeItem('dvadmin')}catch(e){}draw()};v.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){rkKey=b.dataset.k;draw()}});
   v.querySelectorAll('th[data-s]').forEach(function(t){t.onclick=function(){var k=t.dataset.s;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=k==='name'||k==='last'?1:-1}draw()}});
   var sq=$('sq');if(sq)sq.oninput=function(){q=sq.value;var p=sq.selectionStart;draw();var n=$('sq');n.focus();n.setSelectionRange(p,p)}}
 function enter(live){
