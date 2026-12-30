@@ -6007,7 +6007,7 @@ function lbAuth(cb){var L=lbl();if(L.tok&&L.exp>Date.now()+60000)return cb(L.tok
 function cumTrack(){var g=gs(),c=g.coins|0,m=g.gems|0;if(g.tc===undefined){g.tc=Math.max(c,g.maxCoins|0);g.tg=m;g.lc=c;g.lg2=m;return}var dc=c-(g.lc|0),dm=m-(g.lg2|0);if(dc>0)g.tc+=dc;if(dm>0)g.tg+=dm;g.lc=c;g.lg2=m}
 if(typeof D.save==='function'&&!D._cum){var _sv=D.save;D.save=function(){try{cumTrack()}catch(e){}return _sv.apply(this,arguments)};D._cum=1}
 function lbStat(){cumTrack();var g=gs(),S=D.S;return {coins:Math.max(0,Math.min(2000000,g.tc|0)),gems:Math.max(0,Math.min(100000,g.tg|0)),words:Object.keys(S.prog||{}).length,streak:(g.lg&&g.lg.n)|0,xp:g.xp|0,lv:lvl(g.xp),sp:seaIdxSp(),wp:wkIdxSp()}}
-function lbUp(force){var L=lbl();var an=lbName();if(an&&L.name!==an){L.name=an;lbSv(L)}if(!L.name)return;if(fbCheck(L.name,1)){L.name='';lbSv(L);return}if(!force&&Date.now()-(L.up||0)<300000)return;if(L.busy&&Date.now()-L.busy<20000)return;L.busy=Date.now();lbSv(L);
+function lbUp(force){var L=lbl();if(!L.g)return;var an=lbName();if(an&&L.name!==an){L.name=an;lbSv(L)}if(!L.name)return;if(fbCheck(L.name,1)){L.name='';lbSv(L);return}if(!force&&Date.now()-(L.up||0)<300000)return;if(L.busy&&Date.now()-L.busy<20000)return;L.busy=Date.now();lbSv(L);
   lbAuth(function(tok,uid){L=lbl();L.busy=0;if(!tok){lbSv(L);return}
     var t=D.today();L.days=L.days||[];if(L.days[L.days.length-1]!==t)L.days.push(t);if(L.days.length>90)L.days=L.days.slice(-90);if(!L.joined)L.joined=t;
     var s=lbStat(),f=function(v){return {integerValue:String(v)}},sv=function(v){return {stringValue:v}};
@@ -6018,6 +6018,7 @@ function lbCount(field,v,cb){var q={from:[{collectionId:'players'}]};if(field)q.
   fetch(FSU+':runAggregationQuery?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{aggregations:[{alias:'c',count:{}}],structuredQuery:q}})}).then(function(r){return r.json()}).then(function(a){try{cb(+a[0].result.aggregateFields.c.integerValue)}catch(e){cb(null)}}).catch(function(){cb(null)})}
 var LBT=[['coins','🪙 累積金幣'],['gems','💎 累積鑽石'],['words','📖 單字量'],['streak','🔥 連續登入'],['xp','⭐ 經驗值']];
 function lbScreen(tab){var body=frame('排行榜'),L=lbl();if(typeof tab!=='string')tab='coins';
+  if(!L.g){body.appendChild(h('p','hint','🔒 排行榜只有「用 Google 登入」的玩家才能加入，避免重複和亂填的名字。\n\n請先按頁面最上方的「👤 登入」，登入後再回到這裡加入排行榜。'));var lb0=h('button','btn primary','👤 前往登入');lb0.type='button';lb0.onclick=function(){var b=document.getElementById('lgHdr');if(b){try{if(window.G&&G.leave)G.leave()}catch(e){}b.click()}};body.appendChild(lb0);return}
   var an=lbName();if(an&&L.name!==an){L.name=an;lbSv(L);lbUp(true)}else if(!an&&L.name&&!fbCheck(L.name,1)){lbSetName(L.name.slice(0,8));L=lbl();lbUp(true)}
   if(!L.name){body.appendChild(h('p','hint','排行榜使用你的「角色名字」（和角色商店、雙人對戰共用同一個名字，最多 8 字）。先在這裡取名字就能加入；之後在角色商店改名，排行榜也會一起改。排行榜只會公開「名字」和數字（累積金幣、累積鑽石、單字量等；花掉不會減少），不會公開你的筆記或其他資料。'));
     var inp=h('input');inp.type='text';inp.maxLength=8;inp.placeholder='角色名字（1～8 字）';inp.style.cssText='width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid #ccc;margin:8px 0';body.appendChild(inp);
@@ -6262,7 +6263,7 @@ function fixHelp(){var h=document.getElementById('tab-help');if(!h||h.dataset.v3
   '<li>商品價格會隨金幣與鑽石的來源調整，已經買到的東西不受影響。</li>'+
   '<li><b>節日限定商品</b>每年固定時段開放（聖誕、過年、復活節、端午、夏日、中秋、萬聖節），活動結束後下架，已買的不會消失。</li></ul></div>'+
   '<h3>🏆 排行榜</h3><div class="box"><ul>'+
-  '<li>在遊戲大廳的功能選單點「🏆 排行榜」。名字用的是<b>角色名字</b>（沒取過的話第一次進去會請你取）；之後在角色商店改名，排行榜會一起改。</li>'+
+  '<li>在遊戲大廳點「🏆 成就與排行」，再選排行榜。<b>只有用 Google 登入的玩家才能上榜</b>（沒登入的人只會看到登入提示，仍然可以正常玩，只是不會出現在排行榜）。名字用的是<b>角色名字</b>（沒取過的話第一次進去會請你取）；之後用「改名卡」改名，排行榜會一起改。</li>'+
   '<li>有五種榜：累積金幣、累積鑽石、單字量、連續登入、經驗值。「累積」的意思是花掉也不會減少。</li>'+
   '<li>排行榜只公開<b>名字和數字</b>，不會公開你的筆記或其他資料。需要連上網路；連不上時會顯示提示，稍後再試即可。</li>'+
   '<li>名字不可使用髒話、網址、帳號或電話。</li></ul></div>'+
@@ -6281,7 +6282,7 @@ function fixHelp(){var h=document.getElementById('tab-help');if(!h||h.dataset.v3
   '<li>進度和自訂單字預設<b>只存在這個瀏覽器</b>。換手機、換瀏覽器或清除網站資料前，請到「統計」分頁下方備份（超過 7 天沒備份會提醒你）。</li>'+
   '<li><b>遊戲大廳選單</b>：🛍️ 商店（道具、角色、衣櫃、寵物小屋、圖鑑、扭蛋）、📜 任務（每日、每週、每日事件）、🏆 成就與排行，另外有單字探險地圖、故事閱讀、錯題本。</li>'+
   '<li><b>🪪 名字</b>：角色名字就是排行榜名字。第一次取名免費，確定後會鎖定，而且名字不能和別的玩家重複；想改名要到商店買「改名卡」（🪙 2000）。</li>'+
-  '<li><b>👤 Google 登入</b>：畫面上方的黃色提示條按「登入」（或到「統計」分頁最上方按「用 Google 帳號登入」），進度會自動存到雲端。提示條的 ✕ 可以先關掉 3 天。登入後上方提示條就不再出現。換手機、換瀏覽器、用「加入主畫面」版本，登入同一個帳號就自動接續，不用記碼；排行榜和名字也跟著帳號走。不登入也能玩，進度只存在這個瀏覽器。</li>'+
+  '<li><b>👤 Google 登入</b>：按畫面最上方「德文單字本」旁邊的「👤 登入」（或到「統計」分頁按「用 Google 帳號登入」），進度會自動存到雲端；換手機、換瀏覽器，登入同一個帳號就自動接續，不用記碼。<b>要上排行榜一定要登入</b>。不登入也能玩，進度只存在這個瀏覽器。<br>⚠️ 登入請用 Safari 或 Chrome；LINE、Instagram、Threads 內建的瀏覽器 Google 不允許登入，請從選單改用瀏覽器開啟。<br>🚪 <b>登出</b>會先把進度存到雲端，再清空這台裝置的金幣、鑽石、XP 和進度（避免兩份資料混在一起）；再登入同一個帳號就會全部回來。若雲端存檔失敗會先警告你，請先確認網路再登出。</li>'+
   '<li><b>🔑 同步碼</b>：不想登入也可以用。在「統計」分頁最上方按「建立同步碼」，進度會自動存到雲端（每 2 分鐘和離開頁面時）。換手機、換瀏覽器，或用「加入主畫面」的版本時，輸入同一組碼就能接續。不用帳號密碼，但<b>碼要自己保管</b>，知道碼的人可以讀取並覆蓋你的進度。兩台裝置同時玩時，會合併進度、以經驗值較高的遊戲存檔為準。</li></ul></div>'+
   '<h3>其他分頁</h3><div class="box"><dl>'+
   '<dt>瀏覽</dt><dd>搜尋德文或中文，點字展開詳細內容，也能編輯或加星記。</dd>'+
