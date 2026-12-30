@@ -5998,7 +5998,7 @@ function lbSv(o){try{localStorage.setItem('dvlb',JSON.stringify(o))}catch(e){}}
 function lbAuth(cb){var L=lbl();if(L.tok&&L.exp>Date.now()+60000)return cb(L.tok,L.uid);
   function save(t,rt,ex,uid){L=lbl();L.tok=t;L.rt=rt;L.exp=Date.now()+(+ex)*1000;L.uid=uid;lbSv(L);cb(t,uid)}
   function fresh(){fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'}).then(function(r){return r.json()}).then(function(j){if(j.idToken)save(j.idToken,j.refreshToken,j.expiresIn,j.localId);else{lbl().err=1;cb(null)}}).catch(function(){cb(null)})}
-  if(L.rt){fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(L.rt)}).then(function(r){return r.json()}).then(function(j){if(j.id_token)save(j.id_token,j.refresh_token,j.expires_in,j.user_id);else fresh()}).catch(function(){cb(null)})}else fresh()}
+  if(L.rt){fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(L.rt)}).then(function(r){return r.json()}).then(function(j){if(j.id_token)save(j.id_token,j.refresh_token,j.expires_in,j.user_id);else if(L.g)cb(null);else fresh()}).catch(function(){cb(null)})}else fresh()}
 function cumTrack(){var g=gs(),c=g.coins|0,m=g.gems|0;if(g.tc===undefined){g.tc=Math.max(c,g.maxCoins|0);g.tg=m;g.lc=c;g.lg2=m;return}var dc=c-(g.lc|0),dm=m-(g.lg2|0);if(dc>0)g.tc+=dc;if(dm>0)g.tg+=dm;g.lc=c;g.lg2=m}
 if(typeof D.save==='function'&&!D._cum){var _sv=D.save;D.save=function(){try{cumTrack()}catch(e){}return _sv.apply(this,arguments)};D._cum=1}
 function lbStat(){cumTrack();var g=gs(),S=D.S;return {coins:Math.max(0,Math.min(2000000,g.tc|0)),gems:Math.max(0,Math.min(100000,g.tg|0)),words:Object.keys(S.prog||{}).length,streak:(g.lg&&g.lg.n)|0,xp:g.xp|0,lv:lvl(g.xp),sp:seaIdxSp(),wp:wkIdxSp()}}
@@ -6121,25 +6121,27 @@ function fill(t){
   else t.textContent='連線中…'}
 function ui(){var t=$('syncTxt');if(t)fill(t)}
 /* ---- 同步碼（雲端存檔，不需登入）---- */
-var CK={key:'AIzaSyCkAP_xgQSKYI9Rh1w8hb2wF6sw_6riNi8',pid:'deutschwortliste'},CU='https://firestore.googleapis.com/v1/projects/'+CK.pid+'/databases/(default)/documents/saves/';
+var CK={key:'AIzaSyCkAP_xgQSKYI9Rh1w8hb2wF6sw_6riNi8',pid:'deutschwortliste'},CU='https://firestore.googleapis.com/v1/projects/'+CK.pid+'/databases/(default)/documents/';
 var cs={busy:false,msg:'',at:'',last:''},CA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function lbl2(){try{return JSON.parse(localStorage.getItem('dvlb')||'{}')}catch(e){return {}}}
 function cTok(){return new Promise(function(res,rej){var L=lbl2();if(L.tok&&L.exp>Date.now()+60000)return res(L.tok);
   function sv(t,rt,ex,uid){L=lbl2();L.tok=t;L.rt=rt;L.exp=Date.now()+(+ex)*1000;L.uid=uid;try{localStorage.setItem('dvlb',JSON.stringify(L))}catch(e){}res(t)}
   function fresh(){fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+CK.key,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'}).then(function(r){return r.json()}).then(function(j){if(j.idToken)sv(j.idToken,j.refreshToken,j.expiresIn,j.localId);else rej(new Error('無法連線到雲端'))}).catch(rej)}
-  if(L.rt){fetch('https://securetoken.googleapis.com/v1/token?key='+CK.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(L.rt)}).then(function(r){return r.json()}).then(function(j){if(j.id_token)sv(j.id_token,j.refresh_token,j.expires_in,j.user_id);else fresh()}).catch(fresh)}else fresh()})}
+  if(L.rt){fetch('https://securetoken.googleapis.com/v1/token?key='+CK.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(L.rt)}).then(function(r){return r.json()}).then(function(j){if(j.id_token)sv(j.id_token,j.refresh_token,j.expires_in,j.user_id);else if(L.g)rej(new Error('登入已過期，請重新登入'));else fresh()}).catch(function(){if(L.g)rej(new Error('無法連線'));else fresh()})}else fresh()})}
 function cGen(){var a=new Uint8Array(16);crypto.getRandomValues(a);var o='';for(var i=0;i<16;i++)o+=CA[a[i]&31];return o}
 function cFmt(c){return c.replace(/(.{4})(?=.)/g,'$1-')}
 function cNorm(v){var c=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^[A-HJ-NP-Z2-9]{16}$/.test(c)?c:''}
 function cTime(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
-async function cPush(force){var c=S.set.syncCode;if(!c||cs.busy)return false;var p=pack(),at=p.at;delete p.at;var hs=JSON.stringify(p),h=hs.length+':'+hash(hs);if(!force&&h===cs.last)return true;
+function cKey(){var L=lbl2();return (L.g&&L.uid)?L.uid:(S.set.syncCode||'')}
+function cUrl(c){return CU+(lbl2().g?'users/':'saves/')+c}
+async function cPush(force){var c=cKey();if(!c||cs.busy)return false;var p=pack(),at=p.at;delete p.at;var hs=JSON.stringify(p),h=hs.length+':'+hash(hs);if(!force&&h===cs.last)return true;
   p.at=at;var j=JSON.stringify(p);if(j.length>900000){cs.msg='存檔太大，無法同步';cfill();return false}
   cs.busy=true;var ok=false;
-  try{var t=await cTok();var r=await fetch(CU+c,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({fields:{d:{stringValue:j},t:{integerValue:String(Date.now())},v:{integerValue:'2'}}})});if(!r.ok)throw new Error('伺服器回應 '+r.status);cs.last=h;cs.at=cTime();cs.msg='';ok=true}catch(e){cs.msg='同步失敗：'+String(e&&e.message||e)}
+  try{var t=await cTok();var r=await fetch(cUrl(c),{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({fields:{d:{stringValue:j},t:{integerValue:String(Date.now())},v:{integerValue:'2'}}})});if(!r.ok)throw new Error('伺服器回應 '+r.status);cs.last=h;cs.at=cTime();cs.msg='';ok=true}catch(e){cs.msg='同步失敗：'+String(e&&e.message||e)}
   cs.busy=false;cfill();return ok}
-async function cPull(c){var t=await cTok();var r=await fetch(CU+c,{headers:{Authorization:'Bearer '+t}});if(r.status===404)throw new Error('找不到這組同步碼');if(!r.ok)throw new Error('伺服器回應 '+r.status);var d=await r.json();var j=d&&d.fields&&d.fields.d&&d.fields.d.stringValue;if(!j)throw new Error('雲端資料是空的');merge(JSON.parse(j));return true}
-async function cSync(){var c=S.set.syncCode;if(!c)return;try{await cPull(c)}catch(e){cs.msg='同步失敗：'+String(e&&e.message||e);cfill();return}await cPush(true)}
-function cfill(){var t=$('codeTxt'),rw=$('codeRow');if(!t||!rw)return;rw.textContent='';var c=S.set.syncCode;
+async function cPull(c){var t=await cTok();var r=await fetch(cUrl(c),{headers:{Authorization:'Bearer '+t}});if(r.status===404)throw new Error('找不到這組同步碼');if(!r.ok)throw new Error('伺服器回應 '+r.status);var d=await r.json();var j=d&&d.fields&&d.fields.d&&d.fields.d.stringValue;if(!j)throw new Error('雲端資料是空的');merge(JSON.parse(j));return true}
+async function cSync(){var c=cKey();if(!c)return;try{await cPull(c)}catch(e){cs.msg='同步失敗：'+String(e&&e.message||e);cfill();return}await cPush(true)}
+function cfill(){gfill();var t=$('codeTxt'),rw=$('codeRow');if(!t||!rw)return;var wr=$('codeWrap');if(wr)wr.style.display=lbl2().g?'none':'';rw.textContent='';var c=S.set.syncCode;
   function btn(lb,fn){var b=el('button','btn small',lb);b.type='button';b.onclick=fn;rw.appendChild(b);return b}
   if(c){t.innerHTML='<span class="ok">✔ 已開啟雲端存檔</span>　最後同步 '+(cs.at||'—')+'<br>你的同步碼：<b style="font-size:17px;letter-spacing:1px;user-select:all">'+cFmt(c)+'</b><br>在新裝置輸入這組碼就能接續進度。<b>請妥善保管</b>，知道碼的人可以讀取並覆蓋你的進度。'+(cs.msg?'<br><span class="no">'+cs.msg+'</span>':'');
     btn('複製同步碼',function(){try{navigator.clipboard.writeText(cFmt(c)).then(function(){D.toast('已複製')},function(){D.toast('請手動選取上面的碼')})}catch(e){D.toast('請手動選取上面的碼')}});
@@ -6149,10 +6151,30 @@ function cfill(){var t=$('codeTxt'),rw=$('codeRow');if(!t||!rw)return;rw.textCon
     btn('建立同步碼',async function(){var nc=cGen();S.set.syncCode=nc;D.save();cs.msg='';D.toast('建立中…');var ok=await cPush(true);if(!ok){delete S.set.syncCode;D.save();cfill();D.toast('建立失敗，請確認網路後再試');return}cfill();D.toast('已建立')});
     var ip=el('input');ip.type='text';ip.placeholder='輸入同步碼';ip.autocapitalize='characters';ip.autocomplete='off';ip.style.cssText='width:200px;padding:6px;font-size:15px;letter-spacing:1px';ip.id='codeIn';rw.appendChild(ip);
     btn('套用',async function(){var v=cNorm(ip.value);if(!v){cs.msg='同步碼格式不對（16 個英數字）';cfill();return}D.toast('讀取中…');try{await cPull(v)}catch(e){cs.msg='套用失敗：'+String(e&&e.message||e);cfill();return}S.set.syncCode=v;D.save();cs.msg='';await cPush(true);D.toast('已套用，重新載入中…');setTimeout(function(){location.reload()},900)})}}
-function codeBox(){var b=el('div','xg');b.id='codeBox';b.appendChild(el('h3',null,'🔑 同步碼（雲端存檔）'));var t=el('div','sy');t.id='codeTxt';b.appendChild(t);var rw=el('div','row');rw.id='codeRow';rw.style.cssText='gap:8px;flex-wrap:wrap;margin-top:8px';b.appendChild(rw);cfill();return b}
+
+/* ---- Google 帳號登入（Firebase Auth SDK 動態載入）---- */
+var GV='10.12.0';
+function gLoad(cb,er){if(window.firebase&&firebase.auth)return cb();var u=['https://www.gstatic.com/firebasejs/'+GV+'/firebase-app-compat.js','https://www.gstatic.com/firebasejs/'+GV+'/firebase-auth-compat.js'],i=0;
+  (function nx(){if(i>=u.length)return cb();var sc=document.createElement('script');sc.src=u[i++];sc.onload=nx;sc.onerror=function(){er(new Error('無法載入登入元件，請確認網路'))};document.head.appendChild(sc)})()}
+function gErr(e){var c=e&&e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '已取消登入';if(c==='auth/unauthorized-domain')return '這個網址還沒加入 Firebase 授權網域';if(c==='auth/operation-not-allowed')return 'Firebase 還沒開啟 Google 登入';if(c==='auth/popup-blocked')return '瀏覽器擋住了登入視窗，請允許彈出視窗後再試';return String(e&&e.message||e)}
+function gLogin(){var m=$('gMsg');function say(t){if(m)m.textContent=t}say('開啟登入視窗…');
+  gLoad(function(){try{if(!firebase.apps.length)firebase.initializeApp({apiKey:CK.key,authDomain:CK.pid+'.firebaseapp.com',projectId:CK.pid});
+    firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(function(res){var u=res.user;return u.getIdTokenResult().then(function(tr){
+      var L=lbl2();L.tok=tr.token;L.rt=u.refreshToken;L.exp=Date.parse(tr.expirationTime);L.uid=u.uid;L.g=1;L.em=u.email||'';try{localStorage.setItem('dvlb',JSON.stringify(L))}catch(e){}
+      say('同步進度中…');return cPull(u.uid).catch(function(e){if(!/找不到|空的/.test(String(e.message)))throw e}).then(function(){return cPush(true)})}).then(function(){say('登入成功，重新載入中…');setTimeout(function(){location.reload()},800)})})
+    .catch(function(e){var L=lbl2();if(L.g&&!L.tok){}say(gErr(e))})}catch(e){say(gErr(e))}},function(e){say(gErr(e))})}
+function gOut(){var L=lbl2();try{if(window.firebase&&firebase.apps.length)firebase.auth().signOut()}catch(e){}try{localStorage.removeItem('dvlb')}catch(e){}cs.last='';cs.msg='';D.toast('已登出（這台裝置的進度還在）');gfill();cfill()}
+function gfill(){var t=$('gTxt'),rw=$('gRow');if(!t||!rw)return;rw.textContent='';var L=lbl2();
+  function btn(lb,fn,pri){var b=el('button',pri?'btn':'btn small',lb);b.type='button';b.onclick=fn;rw.appendChild(b);return b}
+  if(L.g){t.innerHTML='<span class="ok">✔ 已登入 Google 帳號</span>'+(L.em?'：<b>'+L.em.replace(/[<>&]/g,'')+'</b>':'')+'<br>進度會自動存到雲端（每 2 分鐘和離開頁面時），最後同步 '+(cs.at||'—')+'。在新手機、新瀏覽器登入同一個帳號就能接續。'+(cs.msg?'<br><span class="no">'+cs.msg+'</span>':'');
+    btn('立即同步',async function(){D.toast('同步中…');await cSync();D.toast(cs.msg||'已同步')});
+    var o=btn('登出',function(){if(o.dataset.s!=='1'){o.dataset.s='1';o.textContent='再按一次確認';setTimeout(function(){o.dataset.s='';o.textContent='登出'},4000);return}gOut()})}
+  else{t.innerHTML='用自己的 Google 帳號登入，進度自動存到雲端；換手機、換瀏覽器、用「加入主畫面」版本時，登入同一個帳號就會自動接續，不用記任何碼。<div id="gMsg" class="no" style="margin-top:4px"></div>';
+    btn('👤 用 Google 帳號登入',gLogin,true)}}
+function codeBox(){var b=el('div','xg');b.id='codeBox';b.appendChild(el('h3',null,'☁️ 雲端存檔・換裝置'));var g=el('div','sy');g.id='gTxt';b.appendChild(g);var gr=el('div','row');gr.id='gRow';gr.style.cssText='gap:8px;flex-wrap:wrap;margin-top:8px';b.appendChild(gr);var wp=el('div');wp.id='codeWrap';wp.style.marginTop='14px';wp.appendChild(el('h3',null,'🔑 或用同步碼（不需帳號）'));var t=el('div','sy');t.id='codeTxt';wp.appendChild(t);var rw=el('div','row');rw.id='codeRow';rw.style.cssText='gap:8px;flex-wrap:wrap;margin-top:8px';wp.appendChild(rw);b.appendChild(wp);return b}
 setInterval(function(){cPush(false)},120000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')cPush(false)});
-(function w2(){if(D.cards&&D.cards.length){if(S.set.syncCode)cSync()}else setTimeout(w2,400)})();
+(function w2(){if(D.cards&&D.cards.length){if(cKey())cSync()}else setTimeout(w2,400)})();
 /* ---- hook: count reviews ---- */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#studyArea button');if(!b)return;setTimeout(goalBar,80)},true);
 var tabs=document.getElementById('tabs');if(tabs)tabs.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.tab==='more')setTimeout(function(){panel();bkNote()},30);if(b.dataset.tab==='study')setTimeout(function(){goalBar();bkBar()},30)});
@@ -6235,7 +6257,8 @@ function fixHelp(){var h=document.getElementById('tab-help');if(!h||h.dataset.v3
   '<li>進度和自訂單字預設<b>只存在這個瀏覽器</b>。換手機、換瀏覽器或清除網站資料前，請到「統計」分頁下方備份（超過 7 天沒備份會提醒你）。</li>'+
   '<li><b>遊戲大廳選單</b>：🛍️ 商店（道具、角色、衣櫃、寵物小屋、圖鑑、扭蛋）、📜 任務（每日、每週、每日事件）、🏆 成就與排行，另外有單字探險地圖、故事閱讀、錯題本。</li>'+
   '<li><b>🪪 名字</b>：角色名字就是排行榜名字。第一次取名免費，確定後會鎖定，而且名字不能和別的玩家重複；想改名要到商店買「改名卡」（🪙 2000）。</li>'+
-  '<li><b>🔑 同步碼</b>：在「統計」分頁最上方按「建立同步碼」，進度會自動存到雲端（每 2 分鐘和離開頁面時）。換手機、換瀏覽器，或用「加入主畫面」的版本時，輸入同一組碼就能接續。不用帳號密碼，但<b>碼要自己保管</b>，知道碼的人可以讀取並覆蓋你的進度。兩台裝置同時玩時，會合併進度、以經驗值較高的遊戲存檔為準。</li></ul></div>'+
+  '<li><b>👤 Google 登入</b>：在「統計」分頁最上方按「用 Google 帳號登入」，進度會自動存到雲端。換手機、換瀏覽器、用「加入主畫面」版本，登入同一個帳號就自動接續，不用記碼；排行榜和名字也跟著帳號走。不登入也能玩，進度只存在這個瀏覽器。</li>'+
+  '<li><b>🔑 同步碼</b>：不想登入也可以用。在「統計」分頁最上方按「建立同步碼」，進度會自動存到雲端（每 2 分鐘和離開頁面時）。換手機、換瀏覽器，或用「加入主畫面」的版本時，輸入同一組碼就能接續。不用帳號密碼，但<b>碼要自己保管</b>，知道碼的人可以讀取並覆蓋你的進度。兩台裝置同時玩時，會合併進度、以經驗值較高的遊戲存檔為準。</li></ul></div>'+
   '<h3>其他分頁</h3><div class="box"><dl>'+
   '<dt>瀏覽</dt><dd>搜尋德文或中文，點字展開詳細內容，也能編輯或加星記。</dd>'+
   '<dt>新增</dt><dd>自己加字，放在「自訂」區，可自己取分類。</dd>'+
