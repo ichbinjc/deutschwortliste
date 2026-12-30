@@ -734,15 +734,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .sm-b small{display:block;color:#6b6585;margin-top:3px;font-size:13px}
 .sm-b:active{transform:scale(.98)}
 
-.lg-bar{display:flex;align-items:center;gap:8px;margin:8px 12px;padding:9px 12px;border-radius:14px;background:linear-gradient(135deg,#fff7df,#ffeab3);color:#3b2f10;border:1px solid #f0d48a;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.lg-t{flex:1;font-size:14px;line-height:1.35}
-.lg-m{font-size:12px;color:#b3261e;min-height:0}
-.lg-go{border:0;border-radius:10px;padding:8px 16px;font:inherit;font-weight:700;background:#4f46e5;color:#fff;cursor:pointer}
-.lg-x{border:0;background:transparent;font-size:16px;color:#7a6a3a;cursor:pointer;padding:4px 6px}
+.lg-hdr{margin-left:10px;vertical-align:middle;border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;font-weight:700;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;white-space:nowrap}
+.lg-hdr.on{background:rgba(120,230,160,.28);border-color:rgba(160,255,190,.7)}
+.lg-hdr:active{transform:scale(.96)}
+header h1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+header h1 .lg-hdr{margin-left:0}
 
-#tabs [data-tab=add]{display:none}html.adm #tabs [data-tab=add]{display:inline-block}
 </style>
-<script>try{if(localStorage.getItem('dvadmin')==='1')document.documentElement.className+=' adm'}catch(e){}</script>
 </head>
 <body>
 <header>
@@ -761,7 +759,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
     <button role="tab" data-tab="study" aria-selected="true">複習</button>
     <button role="tab" data-tab="game" aria-selected="false">遊戲</button>
     <button role="tab" data-tab="browse" aria-selected="false">瀏覽</button>
-    <button role="tab" data-tab="add" aria-selected="false">新增</button>
     <button role="tab" data-tab="more" aria-selected="false">統計</button>
     <button role="tab" data-tab="help" aria-selected="false">說明</button>
     <button role="tab" data-tab="fb" aria-selected="false">回饋</button>
@@ -1228,7 +1225,6 @@ function boot(data){
   $('newPerDay').value=S.set.newPerDay||20;$('mode').value=S.set.mode||'de2zh';$('shuf').checked=S.set.shuffle!==false;
   buildFilters();buildBF();applyFilter();renderCustom();
   document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){showTab(b.dataset.tab)}});
-  if(/[?&]add=1/.test(location.search)&&document.documentElement.classList.contains('adm'))showTab('add');
   $('startBtn').onclick=startSession;$('q').oninput=function(){browseN=60;renderBrowse()};
   $('moreBtn').onclick=function(){browseN+=100;renderBrowse()};
   $('addForm').onsubmit=addWord;
@@ -6163,18 +6159,17 @@ var GV='10.12.0';
 function gLoad(cb,er){if(window.firebase&&firebase.auth)return cb();var u=['https://www.gstatic.com/firebasejs/'+GV+'/firebase-app-compat.js','https://www.gstatic.com/firebasejs/'+GV+'/firebase-auth-compat.js'],i=0;
   (function nx(){if(i>=u.length)return cb();var sc=document.createElement('script');sc.src=u[i++];sc.onload=nx;sc.onerror=function(){er(new Error('無法載入登入元件，請確認網路'))};document.head.appendChild(sc)})()}
 function gErr(e){var c=e&&e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '已取消登入';if(c==='auth/unauthorized-domain')return '這個網址還沒加入 Firebase 授權網域';if(c==='auth/operation-not-allowed')return 'Firebase 還沒開啟 Google 登入';if(c==='auth/popup-blocked')return '瀏覽器擋住了登入視窗，請允許彈出視窗後再試';return String(e&&e.message||e)}
-function gLogin(){function say(t){[].forEach.call(document.querySelectorAll('.gmsg'),function(m){m.textContent=t})}say('開啟登入視窗…');
+function gLogin(){function say(t){[].forEach.call(document.querySelectorAll('.gmsg'),function(m){m.textContent=t});if(t&&!/^(開啟|同步|登入成功)/.test(t))D.toast(t)}say('開啟登入視窗…');
   gLoad(function(){try{if(!firebase.apps.length)firebase.initializeApp({apiKey:CK.key,authDomain:CK.pid+'.firebaseapp.com',projectId:CK.pid});
     firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(function(res){var u=res.user;return u.getIdTokenResult().then(function(tr){
       var L=lbl2();L.tok=tr.token;L.rt=u.refreshToken;L.exp=Date.parse(tr.expirationTime);L.uid=u.uid;L.g=1;L.em=u.email||'';try{localStorage.setItem('dvlb',JSON.stringify(L))}catch(e){}
       say('同步進度中…');return cPull(u.uid).catch(function(e){if(!/找不到|空的/.test(String(e.message)))throw e}).then(function(){return cPush(true)})}).then(function(){say('登入成功，重新載入中…');setTimeout(function(){location.reload()},800)})})
     .catch(function(e){var L=lbl2();if(L.g&&!L.tok){}say(gErr(e))})}catch(e){say(gErr(e))}},function(e){say(gErr(e))})}
-function lgBar(){var old=$('lgBar');if(old)old.remove();var L=lbl2();if(L.g)return;var x=0;try{x=+localStorage.getItem('dvlbx')||0}catch(e){}if(x>Date.now())return;
-  var nav=$('tabs');if(!nav||!nav.parentNode)return;var b=el('div','lg-bar');b.id='lgBar';
-  var t=el('div','lg-t');t.innerHTML='☁️ <b>登入 Google 備份進度</b>　換手機也不會掉<div class="gmsg lg-m"></div>';b.appendChild(t);
-  var go=el('button','lg-go','登入');go.type='button';go.onclick=gLogin;b.appendChild(go);
-  var cl=el('button','lg-x','✕');cl.type='button';cl.title='3 天內不再顯示';cl.onclick=function(){try{localStorage.setItem('dvlbx',String(Date.now()+3*86400000))}catch(e){}b.remove()};b.appendChild(cl);
-  nav.parentNode.insertBefore(b,nav.nextSibling)}
+function lgBar(){var old=$('lgHdr');if(old)old.remove();var old2=$('lgBar');if(old2)old2.remove();var h1=document.querySelector('header h1');if(!h1)return;var L=lbl2();
+  var b=el('button','lg-hdr',L.g?'✔ 已登入':'👤 登入');b.type='button';b.id='lgHdr';b.title=L.g?(L.em||'已登入 Google 帳號'):'用 Google 登入，進度自動備份';
+  if(L.g)b.classList.add('on');
+  b.onclick=function(){if(L.g){D.toast('已登入'+(L.em?'：'+L.em:'')+'，進度自動同步');var t=document.querySelector('#tabs [data-tab=more]');if(t)t.click();return}gLogin()};
+  var st=h1.querySelector('small');h1.insertBefore(b,st||null)}
 function gOut(){var L=lbl2();try{if(window.firebase&&firebase.apps.length)firebase.auth().signOut()}catch(e){}try{localStorage.removeItem('dvlb')}catch(e){}cs.last='';cs.msg='';D.toast('已登出（這台裝置的進度還在）');gfill();cfill()}
 function gfill(){lgBar();var t=$('gTxt'),rw=$('gRow');if(!t||!rw)return;rw.textContent='';var L=lbl2();
   function btn(lb,fn,pri){var b=el('button',pri?'btn':'btn small',lb);b.type='button';b.onclick=fn;rw.appendChild(b);return b}

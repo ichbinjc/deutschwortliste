@@ -99,7 +99,7 @@ function ago(d){return d===0?'今天':d+' 天前'}
 function dstr(d){var x=new Date(Date.now()-d*864e5);return (x.getMonth()+1)+'/'+x.getDate()}
 var DB,tab='ov',rkKey='coins',sortK='last',sortD=1,q='';
 /* ============ 畫面 ============ */
-var TABS=[['ov','總覽'],['rk','排行榜'],['pl','玩家'],['tl','工具'],['sx','熱度統計'],['fd','玩家回饋'],['cf','遊戲設定']];
+var TABS=[['ov','總覽'],['rk','排行榜'],['pl','玩家'],['sx','熱度統計'],['fd','玩家回饋'],['cf','遊戲設定']];
 function drawTabs(){$('tabs').innerHTML='';TABS.forEach(function(t){var b=document.createElement('button');b.textContent=t[1];b.className=t[0]===tab?'on':'';b.onclick=function(){tab=t[0];drawTabs();draw()};$('tabs').appendChild(b)})}
 function trend(cur,prev){if(!prev)return'';var p=Math.round((cur-prev)/prev*100);return'<i class="'+(p>=0?'up':'dn')+'">'+(p>=0?'▲':'▼')+Math.abs(p)+'% 較昨日</i>'}
 function lineChart(vals,labels,color){
