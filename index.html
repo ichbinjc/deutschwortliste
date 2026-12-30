@@ -6172,7 +6172,7 @@ function gLogin(){if(inApp()){var url=location.href.split('#')[0];try{navigator.
   function say(t){[].forEach.call(document.querySelectorAll('.gmsg'),function(m){m.textContent=t});if(t&&!/^(開啟|同步|登入成功)/.test(t))D.toast(t)}say('開啟登入視窗…');
   gLoad(function(){try{if(!firebase.apps.length)firebase.initializeApp({apiKey:CK.key,authDomain:CK.pid+'.firebaseapp.com',projectId:CK.pid});
     firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(function(res){var u=res.user;return u.getIdTokenResult().then(function(tr){
-      var L=lbl2();L.tok=tr.token;L.rt=u.refreshToken;L.exp=Date.parse(tr.expirationTime);L.uid=u.uid;L.g=1;L.em=u.email||'';try{localStorage.setItem('dvlb',JSON.stringify(L))}catch(e){}
+      var L=lbl2();var oU=L.uid,oT=L.tok,wasG=L.g;if(oU&&oT&&!wasG&&oU!==u.uid){try{fetch('https://firestore.googleapis.com/v1/projects/'+CK.pid+'/databases/(default)/documents/players/'+oU,{method:'DELETE',headers:{Authorization:'Bearer '+oT}}).catch(function(){})}catch(e){}}L.tok=tr.token;L.rt=u.refreshToken;L.exp=Date.parse(tr.expirationTime);L.uid=u.uid;L.g=1;L.em=u.email||'';try{localStorage.setItem('dvlb',JSON.stringify(L))}catch(e){}
       say('同步進度中…');return cPull(u.uid).catch(function(e){if(!/找不到|空的/.test(String(e.message)))throw e}).then(function(){return cPush(true)})}).then(function(){say('登入成功，重新載入中…');setTimeout(function(){location.reload()},800)})})
     .catch(function(e){var L=lbl2();if(L.g&&!L.tok){}say(gErr(e))})}catch(e){say(gErr(e))}},function(e){say(gErr(e))})}
 function lgBar(){var old=$('lgHdr');if(old)old.remove();var old2=$('lgBar');if(old2)old2.remove();var h1=document.querySelector('header h1');if(!h1)return;var L=lbl2();
@@ -6180,12 +6180,19 @@ function lgBar(){var old=$('lgHdr');if(old)old.remove();var old2=$('lgBar');if(o
   if(L.g)b.classList.add('on');
   b.onclick=function(){if(L.g){D.toast('已登入'+(L.em?'：'+L.em:'')+'，進度自動同步');var t=document.querySelector('#tabs [data-tab=more]');if(t)t.click();return}gLogin()};
   var st=h1.querySelector('small');h1.insertBefore(b,st||null)}
-function gOut(){var L=lbl2();try{if(window.firebase&&firebase.apps.length)firebase.auth().signOut()}catch(e){}try{localStorage.removeItem('dvlb')}catch(e){}cs.last='';cs.msg='';D.toast('已登出（這台裝置的進度還在）');gfill();cfill()}
+var KEYN='dvocab.v1';
+function gOut(){var L=lbl2();D.toast('先把進度存到雲端…');
+  Promise.race([Promise.resolve().then(function(){return cPush(true)}),new Promise(function(r){setTimeout(function(){r(false)},8000)})]).then(function(r){return r!==false},function(){return false}).then(function(ok){
+    if(!ok&&!confirm('雲端存檔失敗，現在登出會讓這台裝置的進度消失且無法找回。\n\n確定要登出嗎？'))return;
+    try{if(window.firebase&&firebase.apps.length)firebase.auth().signOut()}catch(e){}
+    D.save=function(){};
+    try{localStorage.removeItem('dvlb');localStorage.removeItem(KEYN)}catch(e){}
+    setTimeout(function(){try{localStorage.removeItem(KEYN);localStorage.removeItem('dvlb')}catch(e){}location.reload()},300)})}
 function gfill(){lgBar();var t=$('gTxt'),rw=$('gRow');if(!t||!rw)return;rw.textContent='';var L=lbl2();
   function btn(lb,fn,pri){var b=el('button',pri?'btn':'btn small',lb);b.type='button';b.onclick=fn;rw.appendChild(b);return b}
   if(L.g){t.innerHTML='<span class="ok">✔ 已登入 Google 帳號</span>'+(L.em?'：<b>'+L.em.replace(/[<>&]/g,'')+'</b>':'')+'<br>進度會自動存到雲端（每 2 分鐘和離開頁面時），最後同步 '+(cs.at||'—')+'。在新手機、新瀏覽器登入同一個帳號就能接續。'+(cs.msg?'<br><span class="no">'+cs.msg+'</span>':'')+cInfo();
     btn('立即同步',async function(){D.toast('同步中…');await cSync(true);D.toast(cs.msg||'已同步')});
-    var o=btn('登出',function(){if(o.dataset.s!=='1'){o.dataset.s='1';o.textContent='再按一次確認';setTimeout(function(){o.dataset.s='';o.textContent='登出'},4000);return}gOut()})}
+    var o=btn('登出',function(){if(o.dataset.s!=='1'){o.dataset.s='1';o.textContent='再按一次：登出並清空這台進度';setTimeout(function(){o.dataset.s='';o.textContent='登出'},4000);return}gOut()})}
   else{t.innerHTML='用自己的 Google 帳號登入，進度自動存到雲端；換手機、換瀏覽器、用「加入主畫面」版本時，登入同一個帳號就會自動接續，不用記任何碼。<div class="no gmsg" style="margin-top:4px"></div>';
     btn('👤 用 Google 帳號登入',gLogin,true)}}
 function codeBox(){var b=el('div','xg');b.id='codeBox';b.appendChild(el('h3',null,'☁️ 雲端存檔・換裝置'));var g=el('div','sy');g.id='gTxt';b.appendChild(g);var gr=el('div','row');gr.id='gRow';gr.style.cssText='gap:8px;flex-wrap:wrap;margin-top:8px';b.appendChild(gr);var wp=el('div');wp.id='codeWrap';wp.style.marginTop='14px';wp.appendChild(el('h3',null,'🔑 或用同步碼（不需帳號）'));var t=el('div','sy');t.id='codeTxt';wp.appendChild(t);var rw=el('div','row');rw.id='codeRow';rw.style.cssText='gap:8px;flex-wrap:wrap;margin-top:8px';wp.appendChild(rw);b.appendChild(wp);return b}
