@@ -5981,7 +5981,7 @@ function stUp(tok,uid){try{var w=stW(),g=gs(),f=function(v){return {integerValue
   fetch(FSU+'/stats/'+uid,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)}).catch(function(){})}catch(e){}}
 /* ---- 名字不重複（Firestore names/{key}）---- */
 function nkey(n){n=String(n).normalize('NFKC').toLowerCase().replace(/\s+/g,'').slice(0,10);var o='';for(var i=0;i<n.length;i++)o+=('000'+n.charCodeAt(i).toString(16)).slice(-4);return o}
-function nkOwn(){var g=gs();if(!g.nk){var a=new Uint8Array(12);crypto.getRandomValues(a);g.nk=Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('');D.save()}return g.nk}
+function nkOwn(){var L=lbl();if(L.g&&L.uid)return 'g'+L.uid;var g=gs();if(!g.nk){var a=new Uint8Array(12);crypto.getRandomValues(a);g.nk=Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('');D.save()}return g.nk}
 function nmPut(tok,key,k,o,create){var q=create?'?currentDocument.exists=false':'';return fetch(FSU+'/names/'+key+q,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({fields:{k:{stringValue:k},o:{stringValue:o},t:{integerValue:String(Date.now())}}})})}
 function nameClaim(n,old,cb){var done=false;function fin(ok){if(!done){done=true;cb(ok)}}setTimeout(function(){fin(true)},8000);
   try{lbAuth(function(tok){if(!tok)return fin(true);var key=nkey(n),me=nkOwn();
@@ -6145,8 +6145,11 @@ async function cPush(force){var c=cKey();if(!c||cs.busy)return false;if(!force&&
   cs.busy=true;var ok=false;
   try{var t=await cTok();var r=await fetch(cUrl(c),{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({fields:{d:{stringValue:j},t:{integerValue:String(Date.now())},v:{integerValue:'2'}}})});if(!r.ok)throw new Error('伺服器回應 '+r.status);cs.last=h;cs.at=cTime();cs.msg='';ok=true}catch(e){cs.msg='同步失敗：'+String(e&&e.message||e)}
   cs.busy=false;cfill();return ok}
-async function cPull(c){var t=await cTok();var r=await fetch(cUrl(c),{headers:{Authorization:'Bearer '+t}});if(r.status===404)throw new Error('找不到這組同步碼');if(!r.ok)throw new Error('伺服器回應 '+r.status);var d=await r.json();var j=d&&d.fields&&d.fields.d&&d.fields.d.stringValue;if(!j)throw new Error('雲端資料是空的');merge(JSON.parse(j));return true}
+async function cPull(c){var t=await cTok();var r=await fetch(cUrl(c),{headers:{Authorization:'Bearer '+t}});if(r.status===404)throw new Error('找不到這組同步碼');if(!r.ok)throw new Error('伺服器回應 '+r.status);var d=await r.json();var j=d&&d.fields&&d.fields.d&&d.fields.d.stringValue;if(!j)throw new Error('雲端資料是空的');var oo=JSON.parse(j);cs.cl={n:Object.keys(oo.prog||{}).length,xp:(oo.game||{}).xp||0,at:oo.at||0,pt:Date.now()};merge(oo);return true}
 async function cSync(force){var c=cKey();if(!c)return;try{await cPull(c);cs.pulled=true}catch(e){if(/找不到|空的/.test(String(e&&e.message))){cs.pulled=true}else{cs.msg='同步失敗：'+String(e&&e.message||e);cfill();return}}cLastPull=Date.now();await cPush(!!force)}
+var GVER='v1230-d';
+function cInfo(){var c=cs.cl,n=Object.keys(S.prog).length,xp=(S.game||{}).xp||0,f=function(t){if(!t)return '—';var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)};
+  return '<div style="margin-top:6px;font-size:12px;opacity:.85">雲端：'+(c?c.n+' 個單字進度・XP '+c.xp+'・存檔 '+f(c.at)+'（本機拉取 '+f(c.pt)+'）':'尚未讀取')+'<br>這台：'+n+' 個單字進度・XP '+xp+'　程式版本 '+GVER+'</div>'}
 function cfill(){gfill();var t=$('codeTxt'),rw=$('codeRow');if(!t||!rw)return;var wr=$('codeWrap');if(wr)wr.style.display=lbl2().g?'none':'';rw.textContent='';var c=S.set.syncCode;
   function btn(lb,fn){var b=el('button','btn small',lb);b.type='button';b.onclick=fn;rw.appendChild(b);return b}
   if(c){t.innerHTML='<span class="ok">✔ 已開啟雲端存檔</span>　最後同步 '+(cs.at||'—')+'<br>你的同步碼：<b style="font-size:17px;letter-spacing:1px;user-select:all">'+cFmt(c)+'</b><br>在新裝置輸入這組碼就能接續進度。<b>請妥善保管</b>，知道碼的人可以讀取並覆蓋你的進度。'+(cs.msg?'<br><span class="no">'+cs.msg+'</span>':'');
@@ -6177,7 +6180,7 @@ function lgBar(){var old=$('lgHdr');if(old)old.remove();var old2=$('lgBar');if(o
 function gOut(){var L=lbl2();try{if(window.firebase&&firebase.apps.length)firebase.auth().signOut()}catch(e){}try{localStorage.removeItem('dvlb')}catch(e){}cs.last='';cs.msg='';D.toast('已登出（這台裝置的進度還在）');gfill();cfill()}
 function gfill(){lgBar();var t=$('gTxt'),rw=$('gRow');if(!t||!rw)return;rw.textContent='';var L=lbl2();
   function btn(lb,fn,pri){var b=el('button',pri?'btn':'btn small',lb);b.type='button';b.onclick=fn;rw.appendChild(b);return b}
-  if(L.g){t.innerHTML='<span class="ok">✔ 已登入 Google 帳號</span>'+(L.em?'：<b>'+L.em.replace(/[<>&]/g,'')+'</b>':'')+'<br>進度會自動存到雲端（每 2 分鐘和離開頁面時），最後同步 '+(cs.at||'—')+'。在新手機、新瀏覽器登入同一個帳號就能接續。'+(cs.msg?'<br><span class="no">'+cs.msg+'</span>':'');
+  if(L.g){t.innerHTML='<span class="ok">✔ 已登入 Google 帳號</span>'+(L.em?'：<b>'+L.em.replace(/[<>&]/g,'')+'</b>':'')+'<br>進度會自動存到雲端（每 2 分鐘和離開頁面時），最後同步 '+(cs.at||'—')+'。在新手機、新瀏覽器登入同一個帳號就能接續。'+(cs.msg?'<br><span class="no">'+cs.msg+'</span>':'')+cInfo();
     btn('立即同步',async function(){D.toast('同步中…');await cSync(true);D.toast(cs.msg||'已同步')});
     var o=btn('登出',function(){if(o.dataset.s!=='1'){o.dataset.s='1';o.textContent='再按一次確認';setTimeout(function(){o.dataset.s='';o.textContent='登出'},4000);return}gOut()})}
   else{t.innerHTML='用自己的 Google 帳號登入，進度自動存到雲端；換手機、換瀏覽器、用「加入主畫面」版本時，登入同一個帳號就會自動接續，不用記任何碼。<div class="no gmsg" style="margin-top:4px"></div>';
@@ -6279,7 +6282,7 @@ function fixHelp(){var h=document.getElementById('tab-help');if(!h||h.dataset.v3
   '<li>進度只存在這個瀏覽器，請定期備份。</li><li>每天固定練幾分鐘，比一次練很久有效。</li></ul></div>'}
 /* ---- 備份提醒 ---- */
 function bkDays(){var t=S.set.lastBackup||0;return t?Math.floor((Date.now()-t)/864e5):9999}
-function bkNeeded(){var any=Object.keys(S.prog||{}).length>=10||((S.game&&S.game.xp)||0)>30||((S.game&&S.game.coins)||0)>0;if(!any)return false;if((S.set.bkSnooze||0)>Date.now())return false;return bkDays()>=7}
+function bkNeeded(){if(lbl2().g)return false;var any=Object.keys(S.prog||{}).length>=10||((S.game&&S.game.xp)||0)>30||((S.game&&S.game.coins)||0)>0;if(!any)return false;if((S.set.bkSnooze||0)>Date.now())return false;return bkDays()>=7}
 function bkBar(){var t=$('tab-study');if(!t)return;var b=$('bkBar');if(!bkNeeded()){if(b)b.remove();return}
   if(!b){b=el('div');b.id='bkBar';t.insertBefore(b,t.firstChild)}b.textContent='';
   b.appendChild(el('span',null,'💾 '+(S.set.lastBackup?'已經 '+bkDays()+' 天沒備份了':'你還沒備份過進度')+'，清除瀏覽器資料就會消失。'));
