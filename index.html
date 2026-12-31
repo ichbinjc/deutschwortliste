@@ -6105,7 +6105,13 @@ function merge(o){if(!o||o.v!==2)return;var ch=false;
   for(var e in (o.edits||{})){if(!S.edits[e]){S.edits[e]=o.edits[e];ch=true}}
   for(var q in (o.ok||{})){if(!S.ok[q]){S.ok[q]=o.ok[q];ch=true}}
   var r=rev();for(var d in (o.rev||{})){if((o.rev[d]||0)>(r[d]||0)){r[d]=o.rev[d];ch=true}}
-  var lg=o.game||{},g=S.game=S.game||{};if((lg.mt||0)>(g.mt||0)||((lg.mt||0)===(g.mt||0)&&(lg.xp||0)>(g.xp||0))){S.game=lg;ch=true}
+  var lg=o.game||{},g=S.game=S.game||{},bs=g,ot=lg;if((lg.mt||0)>(g.mt||0)||((lg.mt||0)===(g.mt||0)&&(lg.xp||0)>(g.xp||0))){bs=lg;ot=g;S.game=lg;ch=true}
+  try{var B=S.game,O=ot;if(O&&O!==B){['own','avown','ach'].forEach(function(f){O[f]=O[f]||{};B[f]=B[f]||{};for(var q2 in O[f]){if(B[f][q2]===undefined){B[f][q2]=O[f][q2];ch=true}}});
+    ['xp','best','tc','tg','maxCoins'].forEach(function(f){if((O[f]||0)>(B[f]||0)){B[f]=O[f];ch=true}});
+    if(O.quest&&B.quest){if(O.quest.d===B.quest.d){B.quest.cl=B.quest.cl||{};B.quest.p=B.quest.p||{};for(var c2 in (O.quest.cl||{})){if(!B.quest.cl[c2]){B.quest.cl[c2]=O.quest.cl[c2];ch=true}}for(var p2 in (O.quest.p||{})){if((O.quest.p[p2]||0)>(B.quest.p[p2]||0)){B.quest.p[p2]=O.quest.p[p2];ch=true}}}else if((O.quest.d||'')>(B.quest.d||'')){B.quest=O.quest;ch=true}}
+    if(O.lg&&(!B.lg||(O.lg.c||'')>(B.lg.c||''))){B.lg=O.lg;ch=true}
+    if(O.daily&&(!B.daily||(O.daily.d||'')>(B.daily.d||''))){B.daily=O.daily;ch=true}
+    if(O.g){B.g=B.g||{};for(var g2 in O.g){if(B.g[g2]===undefined){B.g[g2]=O.g[g2];ch=true}}}}}catch(e){}
   var fresh=!Object.keys(S.prog).length&&!((S.game||{}).xp);if(o.set){if(fresh){for(var sk in o.set){if(sk!=='syncCode'&&sk!=='dvlb'){S.set[sk]=o.set[sk];ch=true}}}else if(o.set.goal&&!S.set.goal)S.set.goal=o.set.goal}
   if(ch){D.save();D.refresh&&D.refresh()}}
 async function connect(){
@@ -6194,14 +6200,15 @@ function gOut(){var L=lbl2();D.toast('先把進度存到雲端…');
     setTimeout(function(){try{localStorage.removeItem(KEYN);localStorage.removeItem('dvlb')}catch(e){}location.reload()},300)})}
 function gfill(){lgBar();var t=$('gTxt'),rw=$('gRow');if(!t||!rw)return;rw.textContent='';var L=lbl2();
   function btn(lb,fn,pri){var b=el('button',pri?'btn':'btn small',lb);b.type='button';b.onclick=fn;rw.appendChild(b);return b}
-  if(L.g){t.innerHTML='<span class="ok">✔ 已登入 Google 帳號</span>'+(L.em?'：<b>'+L.em.replace(/[<>&]/g,'')+'</b>':'')+'<br>進度會自動存到雲端（每 2 分鐘和離開頁面時），最後同步 '+(cs.at||'—')+'。在新手機、新瀏覽器登入同一個帳號就能接續。'+(cs.msg?'<br><span class="no">'+cs.msg+'</span>':'')+cInfo();
+  if(L.g){t.innerHTML='<span class="ok">✔ 已登入 Google 帳號</span>'+(L.em?'：<b>'+L.em.replace(/[<>&]/g,'')+'</b>':'')+'<br>進度會自動存到雲端（有變動後幾秒內、每 30 秒檢查一次，以及離開頁面時），最後同步 '+(cs.at||'—')+'。在新手機、新瀏覽器登入同一個帳號就能接續。'+(cs.msg?'<br><span class="no">'+cs.msg+'</span>':'')+cInfo();
     btn('立即同步',async function(){D.toast('同步中…');await cSync(true);D.toast(cs.msg||'已同步')});
     var o=btn('登出',function(){if(o.dataset.s!=='1'){o.dataset.s='1';o.textContent='再按一次：登出並清空這台進度';setTimeout(function(){o.dataset.s='';o.textContent='登出'},4000);return}gOut()})}
   else{t.innerHTML='用自己的 Google 帳號登入，進度自動存到雲端；換手機、換瀏覽器、用「加入主畫面」版本時，登入同一個帳號就會自動接續，不用記任何碼。<div class="no gmsg" style="margin-top:4px"></div>';
     btn('👤 用 Google 帳號登入',gLogin,true)}}
 function codeBox(){var b=el('div','xg');b.id='codeBox';b.appendChild(el('h3',null,'☁️ 雲端存檔・換裝置'));var g=el('div','sy');g.id='gTxt';b.appendChild(g);var gr=el('div','row');gr.id='gRow';gr.style.cssText='gap:8px;flex-wrap:wrap;margin-top:8px';b.appendChild(gr);var wp=el('div');wp.id='codeWrap';wp.style.marginTop='14px';wp.appendChild(el('h3',null,'🔑 或用同步碼（不需帳號）'));var t=el('div','sy');t.id='codeTxt';wp.appendChild(t);var rw=el('div','row');rw.id='codeRow';rw.style.cssText='gap:8px;flex-wrap:wrap;margin-top:8px';wp.appendChild(rw);b.appendChild(wp);return b}
-setInterval(function(){if(cKey())cSync(false)},120000);
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')cPush(false);else if(cKey()&&Date.now()-cLastPull>120000){cLastPull=Date.now();cSync()}});
+setInterval(function(){if(cKey()&&document.visibilityState==='visible')cSync(false)},30000);
+(function(){var _s2=D.save,tm=null;D.save=function(){var r=_s2.apply(this,arguments);try{if(cKey()&&cs.pulled){clearTimeout(tm);tm=setTimeout(function(){cPush(false)},4000)}}catch(e){}return r}})();
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')cPush(false);else if(cKey()&&Date.now()-cLastPull>15000){cLastPull=Date.now();cSync()}});
 (function w2(){if(D.cards&&D.cards.length){lgBar();if(cKey())cSync()}else setTimeout(w2,400)})();
 /* ---- hook: count reviews ---- */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#studyArea button');if(!b)return;setTimeout(goalBar,80)},true);
@@ -6287,7 +6294,7 @@ function fixHelp(){var h=document.getElementById('tab-help');if(!h||h.dataset.v3
   '<li><b>遊戲大廳選單</b>：🛍️ 商店（道具、角色、衣櫃、寵物小屋、圖鑑、扭蛋）、📜 任務（每日、每週、每日事件）、🏆 成就與排行，另外有單字探險地圖、故事閱讀、錯題本。</li>'+
   '<li><b>🪪 名字</b>：角色名字就是排行榜名字。第一次取名免費，確定後會鎖定，而且名字不能和別的玩家重複；想改名要到商店買「改名卡」（🪙 2000）。</li>'+
   '<li><b>👤 Google 登入</b>：按畫面最上方「德文單字本」旁邊的「👤 登入」（或到「統計」分頁按「用 Google 帳號登入」），進度會自動存到雲端；換手機、換瀏覽器，登入同一個帳號就自動接續，不用記碼。<b>要上排行榜一定要登入</b>。⚠️ 登入前玩的進度<b>不會帶進帳號</b>（會換成帳號雲端的進度，新帳號從零開始），想記錄進度請一開始就先登入。不登入也能玩，進度只存在這個瀏覽器。<br>⚠️ 登入請用 Safari 或 Chrome；LINE、Instagram、Threads 內建的瀏覽器 Google 不允許登入，請從選單改用瀏覽器開啟。<br>🚪 <b>登出</b>會先把進度存到雲端，再清空這台裝置的金幣、鑽石、XP 和進度（避免兩份資料混在一起）；再登入同一個帳號就會全部回來。若雲端存檔失敗會先警告你，請先確認網路再登出。</li>'+
-  '<li><b>🔑 同步碼</b>：不想登入也可以用。在「統計」分頁最上方按「建立同步碼」，進度會自動存到雲端（每 2 分鐘和離開頁面時）。換手機、換瀏覽器，或用「加入主畫面」的版本時，輸入同一組碼就能接續。不用帳號密碼，但<b>碼要自己保管</b>，知道碼的人可以讀取並覆蓋你的進度。兩台裝置同時玩時，會合併進度、以經驗值較高的遊戲存檔為準。</li></ul></div>'+
+  '<li><b>🔑 同步碼</b>：不想登入也可以用。在「統計」分頁最上方按「建立同步碼」，進度會自動存到雲端（有變動後幾秒內、每 30 秒檢查一次，以及離開頁面時）。換手機、換瀏覽器，或用「加入主畫面」的版本時，輸入同一組碼就能接續。不用帳號密碼，但<b>碼要自己保管</b>，知道碼的人可以讀取並覆蓋你的進度。兩台裝置同時玩時，會合併進度、以經驗值較高的遊戲存檔為準。</li></ul></div>'+
   '<h3>其他分頁</h3><div class="box"><dl>'+
   '<dt>瀏覽</dt><dd>搜尋德文或中文，點字展開詳細內容，也能編輯或加星記。</dd>'+
   '<dt>新增</dt><dd>自己加字，放在「自訂」區，可自己取分類。</dd>'+
