@@ -5996,6 +5996,16 @@ function nameClaim(n,old,cb){var done=false;function fin(ok){if(!done){done=true
         fin(false)})}).catch(function(){fin(true)})})}catch(e){fin(true)}}
 function setNameUnique(n,old,ok,bad){nameClaim(n,old,function(g){if(!g){D.toast('這個名字已經有人用了，換一個吧');bad&&bad();return}ok()})}
 function renameCard(done){var g=gs();if(!(g.items.rename>0)){D.toast('沒有改名卡，請到商店購買（🪙2000）');return}var a=avState(),n=prompt('新的名字（1～8 字）。使用後會消耗 1 張改名卡，並鎖定新名字。',a.name||'');if(n===null)return;n=n.replace(/[<>&"]/g,'').trim().slice(0,8);if(!n)return;var er=fbCheck(n,1);if(er){D.toast(er);return}setNameUnique(n,a.name,function(){g.items.rename--;lbSetName(n);g.nc=1;D.save();D.toast('已改名為「'+n+'」');done&&done()})}
+function nmPrompt(){try{var L=lbl(),g=gs();if(!L.g||g.nc||document.getElementById('nmP'))return;
+  var ov=document.createElement('div');ov.id='nmP';ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
+  var bx=document.createElement('div');bx.style.cssText='background:#fff;color:#222;border-radius:16px;padding:20px;max-width:340px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.4)';
+  bx.innerHTML='<div style="font-size:18px;font-weight:700;margin-bottom:6px">👋 幫你的角色取名字</div><div style="font-size:14px;line-height:1.5;margin-bottom:10px">登入成功！先取一個名字才能開始玩（1～8 字），它同時是你的角色名字和排行榜名字。名字不能和別人重複，確定後要改名需使用改名卡。</div>';
+  var inp=document.createElement('input');inp.type='text';inp.maxLength=8;inp.placeholder='角色名字（1～8 字）';inp.style.cssText='width:100%;box-sizing:border-box;font-size:16px;padding:10px;border-radius:10px;border:1px solid #bbb;margin-bottom:10px;color:#222;background:#fff';bx.appendChild(inp);
+  var ok=document.createElement('button');ok.type='button';ok.textContent='確定';ok.style.cssText='width:100%;font-size:16px;padding:12px;border-radius:10px;border:0;background:#2f6bff;color:#fff;font-weight:700';bx.appendChild(ok);
+  ok.onclick=function(){var n=inp.value.replace(/[<>&"]/g,'').trim().slice(0,8);if(!n){D.toast('請輸入名字');return}var er=fbCheck(n,1);if(er){D.toast(er);return}
+    ok.disabled=true;setNameUnique(n,'',function(){lbSetName(n);gs().nc=1;D.save();lbUp(true);ov.remove();D.toast('已設定名字：'+n);try{D.refresh&&D.refresh()}catch(e){}},function(){ok.disabled=false})};
+  ov.appendChild(bx);document.body.appendChild(ov);setTimeout(function(){inp.focus()},100)}catch(e){}}
+setTimeout(nmPrompt,2500);setInterval(function(){if(document.visibilityState==='visible')nmPrompt()},20000);
 setTimeout(function(){try{var g=gs(),a=g.av,n=a&&a.name;if(n&&n!=='小德'&&!g.nc){nameClaim(n,'',function(ok){if(ok)g.nc=1;else{a.name='';D.toast('你的名字「'+n+'」已被別人使用，請重新取名（免費）')}D.save()})}}catch(e){}},5000);
 function lbName(){var a=gs().av;var n=String((a&&a.name)||'').replace(/[<>&"]/g,'').trim().slice(0,8);return n&&(gs().nc||n!=='小德')&&!fbCheck(n,1)?n:''}
 function lbSetName(n){var a=avState();a.name=n;D.save();var o=lbl();o.name=n;lbSv(o)}
@@ -6293,7 +6303,7 @@ function fixHelp(){var h=document.getElementById('tab-help');if(!h||h.dataset.v3
   '<li>進度和自訂單字預設<b>只存在這個瀏覽器</b>。換手機、換瀏覽器或清除網站資料前，請到「統計」分頁下方備份（超過 7 天沒備份會提醒你）。</li>'+
   '<li><b>遊戲大廳選單</b>：🛍️ 商店（道具、角色、衣櫃、寵物小屋、圖鑑、扭蛋）、📜 任務（每日、每週、每日事件）、🏆 成就與排行，另外有單字探險地圖、故事閱讀、錯題本。</li>'+
   '<li><b>🪪 名字</b>：角色名字就是排行榜名字。第一次取名免費，確定後會鎖定，而且名字不能和別的玩家重複；想改名要到商店買「改名卡」（🪙 2000）。</li>'+
-  '<li><b>👤 Google 登入</b>：按畫面最上方「德文單字本」旁邊的「👤 登入」（或到「統計」分頁按「用 Google 帳號登入」），進度會自動存到雲端；換手機、換瀏覽器，登入同一個帳號就自動接續，不用記碼。<b>要上排行榜一定要登入</b>。⚠️ 登入前玩的進度<b>不會帶進帳號</b>（會換成帳號雲端的進度，新帳號從零開始），想記錄進度請一開始就先登入。不登入也能玩，進度只存在這個瀏覽器。<br>⚠️ 登入請用 Safari 或 Chrome；LINE、Instagram、Threads 內建的瀏覽器 Google 不允許登入，請從選單改用瀏覽器開啟。<br>🚪 <b>登出</b>會先把進度存到雲端，再清空這台裝置的金幣、鑽石、XP 和進度（避免兩份資料混在一起）；再登入同一個帳號就會全部回來。若雲端存檔失敗會先警告你，請先確認網路再登出。</li>'+
+  '<li><b>👤 Google 登入</b>：按畫面最上方「德文單字本」旁邊的「👤 登入」（或到「統計」分頁按「用 Google 帳號登入」），進度會自動存到雲端；換手機、換瀏覽器，登入同一個帳號就自動接續，不用記碼。<b>要上排行榜一定要登入</b>。登入後如果還沒取名字，畫面會跳出視窗，<b>一定要先取好名字才能繼續玩</b>（也是排行榜名字）。⚠️ 登入前玩的進度<b>不會帶進帳號</b>（會換成帳號雲端的進度，新帳號從零開始），想記錄進度請一開始就先登入。不登入也能玩，進度只存在這個瀏覽器。<br>⚠️ 登入請用 Safari 或 Chrome；LINE、Instagram、Threads 內建的瀏覽器 Google 不允許登入，請從選單改用瀏覽器開啟。<br>🚪 <b>登出</b>會先把進度存到雲端，再清空這台裝置的金幣、鑽石、XP 和進度（避免兩份資料混在一起）；再登入同一個帳號就會全部回來。若雲端存檔失敗會先警告你，請先確認網路再登出。</li>'+
   '<li><b>🔑 同步碼</b>：不想登入也可以用。在「統計」分頁最上方按「建立同步碼」，進度會自動存到雲端（有變動後幾秒內、每 30 秒檢查一次，以及離開頁面時）。換手機、換瀏覽器，或用「加入主畫面」的版本時，輸入同一組碼就能接續。不用帳號密碼，但<b>碼要自己保管</b>，知道碼的人可以讀取並覆蓋你的進度。兩台裝置同時玩時，會合併進度、以經驗值較高的遊戲存檔為準。</li></ul></div>'+
   '<h3>其他分頁</h3><div class="box"><dl>'+
   '<dt>瀏覽</dt><dd>搜尋德文或中文，點字展開詳細內容，也能編輯或加星記。</dd>'+
