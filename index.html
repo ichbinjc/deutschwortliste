@@ -4194,7 +4194,9 @@ function pick(pool,c,n,key){var seen={},out=[],ck=key(c);seen[ck]=1;shuf(pool).f
 
 /* sound, vibration, effects */
 var ac=null;
-function beep(f,d,type){var g=gs();if(!g.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();var o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime;o.type=type||'sine';o.frequency.value=f;o.connect(v);v.connect(ac.destination);v.gain.setValueAtTime(.08,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.start(n);o.stop(n+d)}catch(e){}}
+var UNM=0;function unmute(){if(UNM)return;UNM=1;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{var a=document.createElement('audio');a.setAttribute('playsinline','');a.loop=true;a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';a.volume=.01;var p=a.play();if(p&&p.catch)p.catch(function(){UNM=0})}catch(e){}}
+function beep(f,d,type){var g=gs();if(!g.snd)return;try{unmute();ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();var o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime;o.type=type||'sine';o.frequency.value=f;o.connect(v);v.connect(ac.destination);v.gain.setValueAtTime(.08,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.start(n);o.stop(n+d)}catch(e){}}
 function sfx(k){if(k==='ok'){beep(660,.12);setTimeout(function(){beep(880,.14)},90)}else if(k==='bad')beep(160,.28,'sawtooth');else if(k==='tap')beep(440,.05);else if(k==='win')[523,659,784,1047].forEach(function(f,i){setTimeout(function(){beep(f,.2)},i*120)})}
 function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 function pop(parent,text,color,x,y){var p=h('div','g-pop',text);p.style.color=color||'var(--das)';p.style.left=(x==null?'50%':x)+'px';p.style.top=(y==null?'40%':y)+'px';parent.appendChild(p);setTimeout(function(){p.remove()},900)}
@@ -5013,7 +5015,7 @@ function buildAv(body){body.textContent='';
  function gp(c,it){return (A.GEM&&A.GEM[c+':'+it[0]])||0}
  function hp(c,it){return (A.HYB&&A.HYB[c+':'+it[0]])||0}
  function cost(){var t=0,gm=0,bad=false;A.CATS.forEach(function(c){var it=A.find(c[0],P[c[0]]);if(it&&!owned(c[0],it)){var q=gp(c[0],it);if(q)gm+=q;else{t+=it[3];gm+=hp(c[0],it)}if(it[4]&&!evOpen(it[4]))bad=true}});return {t:t,gm:gm,bad:bad}}
- function refresh(){var m=A.draw(sv,P);tg.style.display=m>=2?'block':'none';tg.style.background=m===3?'#d99a12':'#7a4be0';tg.textContent=m===3?'✨ 傳說光環':'✦ 史詩光環';pl.textContent=P.name||'未命名';
+ function refresh(){var m=A.draw(sv,P);try{var ow=occWarn(P);if(!sv.parentNode.querySelector('.occ-w')){var ox=document.createElement('div');ox.className='occ-w hint';sv.parentNode.appendChild(ox)}sv.parentNode.querySelector('.occ-w').textContent=ow.length?'⚠️ '+ow.join('；')+'，看不到喔':''}catch(e){}tg.style.display=m>=2?'block':'none';tg.style.background=m===3?'#d99a12':'#7a4be0';tg.textContent=m===3?'✨ 傳說光環':'✦ 史詩光環';pl.textContent=P.name||'未命名';
   var c=cost(),diff=A.CATS.some(function(k){return P[k[0]]!==E[k[0]]});
   var fs=fxSum(E),ft=(fs.c||fs.x||fs.w)?'\n🎽 目前加成：'+fxTxt(fs):'';tt.textContent='🪙 '+g.coins+'　💎 '+g.gems+((c.t||c.gm)?'　試穿中未購買：'+(c.t?'🪙 '+c.t:'')+(c.gm?' 💎 '+c.gm:''):'　')+ft;bBuy.style.display=(c.t||c.gm)?'':'none';bBuy.textContent='買下全部 '+(c.t?'🪙'+c.t:'')+(c.gm?' 💎'+c.gm:'');bBuy.disabled=g.coins<c.t||g.gems<c.gm||c.bad;
   bWear.style.display=diff&&!c.t&&!c.gm?'':'none';bRev.style.display=diff?'':'none';bar.style.display=diff||c.t||c.gm?'flex':'none';showAnime()}
@@ -5247,7 +5249,7 @@ function hub0(){PAR=null;try{lbUp()}catch(e){}
   inf.appendChild(h('div','t',(g.av&&g.av.name?g.av.name+'・':'')+(g.equip.title?g.equip.title+'・':'')+TITLES[Math.min(L-1,TITLES.length-1)]));if(g.equip.frame)lv.className+=' '+g.equip.frame;
   var bar=h('div','g-xp'),bi=document.createElement('i');bi.style.width=pct+'%';bar.appendChild(bi);inf.appendChild(bar);
   inf.appendChild(h('small',null,'XP '+g.xp+' / '+b1+'　連續 '+((g.last===D.today()||g.last===yest())?g.streak:0)+' 天'));
-  inf.appendChild(h('small',null,'🪙 '+g.coins+'　💎 '+g.gems+'　複習 '+g.rp.n+'/40　遊戲 '+((g.gd&&g.gd.d===D.today())?g.gd.n:0)+'/150'));hero.appendChild(lv);loadAv(function(){setTimeout(function(){if(!lv.isConnected)return;var E=avState();lv.textContent='';lv.className+=' g-av';var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','avsvg'+(g.avstill?' still':''));lv.appendChild(sv);window.AV.draw(sv,E,'44 40 152 150');lv.appendChild(h('span','g-lvtag','Lv'+L))},0)});hero.appendChild(inf);box.appendChild(hero);try{box.appendChild(seaBanner());seaTheme()}catch(e){}try{box.appendChild(yrBanner())}catch(e){}if(CFGMQ){var mw=h('div','av-mq'),mi=h('div','av-mqi'),tx='📢 '+CFGMQ;[tx,tx].forEach(function(t){mi.appendChild(h('span',null,t+'　　・　　'))});mi.style.animationDuration=Math.max(15,Math.round(tx.length*0.6))+'s';mw.appendChild(mi);mw.setAttribute('role','marquee');mw.setAttribute('aria-label',tx);mw.style.margin='8px 0';box.appendChild(mw)}box.appendChild(loginCard());box.appendChild(evCard());box.appendChild(metaBar());
+  inf.appendChild(h('small',null,'🪙 '+g.coins+'　💎 '+g.gems+'　複習 '+g.rp.n+'/40　遊戲 '+((g.gd&&g.gd.d===D.today())?g.gd.n:0)+'/150'));hero.appendChild(lv);hero.style.cursor='pointer';hero.setAttribute('role','button');hero.title='點一下進入衣櫃';hero.onclick=function(){wardrobeScreen()};loadAv(function(){setTimeout(function(){if(!lv.isConnected)return;var E=avState();lv.textContent='';lv.className+=' g-av';var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','avsvg'+(g.avstill?' still':''));lv.appendChild(sv);window.AV.draw(sv,E,'44 40 152 150');lv.appendChild(h('span','g-lvtag','Lv'+L))},0)});hero.appendChild(inf);box.appendChild(hero);try{box.appendChild(seaBanner());seaTheme()}catch(e){}try{box.appendChild(yrBanner())}catch(e){}if(CFGMQ){var mw=h('div','av-mq'),mi=h('div','av-mqi'),tx='📢 '+CFGMQ;[tx,tx].forEach(function(t){mi.appendChild(h('span',null,t+'　　・　　'))});mi.style.animationDuration=Math.max(15,Math.round(tx.length*0.6))+'s';mw.appendChild(mi);mw.setAttribute('role','marquee');mw.setAttribute('aria-label',tx);mw.style.margin='8px 0';box.appendChild(mw)}box.appendChild(loginCard());box.appendChild(evCard());box.appendChild(metaBar());
   var dr=h('div','g-diff');dr.appendChild(h('span',null,'難度'));[['newbie','新手'],['easy','簡單'],['normal','普通'],['hard','困難'],['master','大師']].forEach(function(x){var c=h('button','chip',x[1]);c.type='button';c.setAttribute('aria-pressed',dif()===x[0]?'true':'false');c.onclick=function(){g.diff=x[0];D.save();hub()};dr.appendChild(c)});dr.appendChild(h('small','hint','XP ×'+DF[dif()].xp+(dif()==='newbie'?'，金幣減半；只出最基本的 A1 短單字，完全沒學過德文也能玩':'')));box.appendChild(dr);
   var vb=h('button','g-daily');vb.type='button';vb.style.marginBottom='8px';vb.appendChild(h('span',null,'👥 連線對戰（房間號碼／QR）'));vb.appendChild(h('span',null,'找朋友 ›'));vb.onclick=function(){VSM.open()};box.appendChild(vb);
   var cats=[];GAMES.forEach(function(x){if(cats.indexOf(x.cat)<0)cats.push(x.cat)});
@@ -5825,12 +5827,14 @@ function storyScreen(id,mode){if(YRC[id]&&YRC[id].yr)yrFull(YRC[id]);var s=YRC[i
   body.appendChild(tip)}
 
 /* ===== 衣櫃：只顯示已擁有的東西，點了就穿／脫，可存 3 組搭配 ===== */
+var OCC={"back:backpack":{"hair":["long"]},"back:cape":{"hair":["long","wavy"]},"back:plushbag":{"hair":["long"]},"back:drone":{"hair":["pony"]},"hair:bun":{"hat":["bucket","straw","tophat"]},"acc:bunnyears":{"hat":["bucket","froghat","straw"]},"acc:gcx_halo":{"hat":["crown","gcx_crown"]},"acc:catears":{"hat":["gcx_crown"]},"back:jet":{"outfit":["gown","phoenix","starrobe"]}};
+function occWarn(E){var A=window.AV,r=[];Object.keys(OCC).forEach(function(k){var p=k.split(':');if(E[p[0]]!==p[1])return;var o=OCC[k];Object.keys(o).forEach(function(c){if(o[c].indexOf(E[c])>=0){var a=A.find(p[0],p[1]),b=A.find(c,E[c]);if(a&&b)r.push('「'+a[1]+'」被「'+b[1]+'」完全擋住了')}})});return r}
 function wardrobeScreen(){var body=frame('衣櫃');body.appendChild(h('p','hint','載入中…'));loadAv(function(){wdBuild(body)})}
 function wdBuild(body){body.textContent='';var A=window.AV,g=gs(),E=avState(),cur=g._wdCat||'outfit';g.outf=g.outf||[null,null,null];
   function owned(c,it){return it[3]===0||!!g.avown[c+':'+it[0]]}
   var st=h('div','av-stage'),sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','avsvg'+(g.avstill?' still':''));sv.setAttribute('role','img');sv.setAttribute('aria-label','角色預覽');st.appendChild(sv);body.appendChild(st);
   var info=h('p','hint','');
-  function paint(){A.fix(E);A.draw(sv,E);var fs=fxSum(E);info.textContent='點下面任何一件就會馬上穿上；選「脫下／不戴」可以拿掉。'+((fs.c||fs.x||fs.w)?'\n🎽 目前加成：'+fxTxt(fs):'')}
+  function paint(){A.fix(E);A.draw(sv,E);var fs=fxSum(E);info.textContent='點下面任何一件就會馬上穿上；選「脫下／不戴」可以拿掉。'+((fs.c||fs.x||fs.w)?'\n🎽 目前加成：'+fxTxt(fs):'')+(function(){var w=occWarn(E);return w.length?'\n⚠️ '+w.join('；')+'，看不到喔，可換掉其中一件':''})()}
   var cats=h('div','av-cats'),grid=h('div','av-grid');
   function items(c){return A.ITEMS[c].filter(function(x){return A.ok(c,x[0],E.gender)&&owned(c,x)}).sort(function(a,b){return (a[0]==='none'?-1:0)-(b[0]==='none'?-1:0)||(b[2]-a[2])})}
   function drawCats(){cats.textContent='';A.CATS.forEach(function(k){var n=items(k[0]).filter(function(x){return x[0]!=='none'}).length,b=h('button','av-b'+(cur===k[0]?' on':''),k[1]+' '+n);b.type='button';b.onclick=function(){cur=g._wdCat=k[0];drawCats();drawGrid()};cats.appendChild(b)})}
@@ -5840,7 +5844,11 @@ function wdBuild(body){body.textContent='';var A=window.AV,g=gs(),E=avState(),cu
       var fe=FX[cur+':'+x[0]];if(fe)b.insertBefore(h('div','av-fx','✨ '+fxTxt(fe)),m);
       var t=document.createElementNS('http://www.w3.org/2000/svg','svg');t.setAttribute('class','atelier-thumb');t.setAttribute('aria-hidden','true');var s=JSON.parse(JSON.stringify(E));s[cur]=x[0];A.draw(t,s,({hair:'44 30 152 130',hat:'44 20 152 130',acc:'44 30 152 130',outfit:'30 120 180 150',hold:'30 120 180 150',pet:'0 180 150 140'})[cur]);var pf='wd'+cur+i+'_';t.innerHTML=t.innerHTML.replace(/id="([^"]+)"/g,function(_,id){return 'id="'+pf+id+'"'}).replace(/url\(#([^)]*)\)/g,function(_,id){return 'url(#'+pf+id+')'});b.insertBefore(t,b.firstChild);
       b.onclick=function(){E[cur]=x[0];D.save();sfx('ok');paint();drawGrid()};grid.appendChild(b)})}
-  body.appendChild(info);body.appendChild(cats);body.appendChild(grid);
+  var gr=h('div','av-cats'),gF=h('button','av-b','👩 女生'),gM=h('button','av-b','👨 男生');gF.type=gM.type='button';
+  function gSync(){gF.className='av-b'+(E.gender==='f'?' on':'');gM.className='av-b'+(E.gender==='m'?' on':'')}
+  function setGd(x){if(E.gender===x)return;E.gender=x;A.fix(E);D.save();sfx('ok');gSync();paint();drawCats();drawGrid()}
+  gF.onclick=function(){setGd('f')};gM.onclick=function(){setGd('m')};gr.appendChild(gF);gr.appendChild(gM);gSync();
+  body.appendChild(info);body.appendChild(gr);body.appendChild(cats);body.appendChild(grid);
   var sl=h('div','wd-slots');sl.appendChild(h('b',null,'💾 搭配組合（最多存 3 組）'));
   [0,1,2].forEach(function(i){var row=h('div','wd-row'),o=g.outf[i];row.appendChild(h('span','wd-n',(i+1)+'. '+(o?'已存':'（空）')));
     var sv1=h('button','btn small',o?'覆蓋存檔':'存目前搭配');sv1.type='button';sv1.onclick=function(){var s={gender:E.gender};A.CATS.forEach(function(k){s[k[0]]=E[k[0]]});g.outf[i]=s;D.save();sfx('ok');D.toast('已存到第 '+(i+1)+' 組');wdBuild(body)};row.appendChild(sv1);
@@ -6286,7 +6294,7 @@ function fixHelp(){var h=document.getElementById('tab-help');if(!h||h.dataset.v3
   '<h3>角色、寵物與商店</h3><div class="box"><ul>'+
   '<li><b>角色商店</b>：可選男生或女生、取名字，用金幣買服裝、髮型、帽子、配件、背飾、手持物和背景。稀有度越高越華麗，史詩和傳說會發光，也能依風格篩選。</li>'+
   '<li><b>🐾 寵物小屋</b>：領養寵物、餵食、互動，寵物會升級。小屋有牆面、頂部、左側、右側、地墊五個位置，各買擺設後可<b>擺上或收起</b>（每個位置同時擺一件），也有「全部擺上／全部收起」按鈕。</li>'+
-  '<li><b>👗 衣櫃</b>可換裝，<b>📖 收藏圖鑑</b>記錄你收集到的所有東西，包含「🏠 小屋擺設」分類；已收集的擺設在圖鑑裡點一下就能擺上或收起，也有收集 50%、100% 的獎勵。</li>'+
+  '<li><b>👗 衣櫃</b>可換裝，如果某件配件被帽子、頭髮或衣服完全擋住，預覽下方會出現 ⚠️ 提醒，<b>點大廳最上面的角色名片就能直接進入</b>；衣櫃裡也能切換 👩 女生／👨 男生（只顯示該性別能穿、而且你已擁有的東西），<b>📖 收藏圖鑑</b>記錄你收集到的所有東西，包含「🏠 小屋擺設」分類；已收集的擺設在圖鑑裡點一下就能擺上或收起，也有收集 50%、100% 的獎勵。</li>'+
   '<li><b>🎰 扭蛋機</b>：單抽 300 金幣、十連 2,700 金幣，可抽金幣、碎片和商店裝飾，抽到重複的會變成碎片。另外有<b>扭蛋機限定商品</b>（寵物、配飾、帽子、背景等），<b>商店買不到</b>，每次轉有 0.9% 機率出現，而且穿戴時會有<b>金幣或 XP 加成</b>。</li>'+
   '<li>商品價格會隨金幣與鑽石的來源調整，已經買到的東西不受影響。</li>'+
   '<li><b>節日限定商品</b>每年固定時段開放（聖誕、過年、復活節、端午、夏日、中秋、萬聖節），活動結束後下架，已買的不會消失。</li></ul></div>'+
