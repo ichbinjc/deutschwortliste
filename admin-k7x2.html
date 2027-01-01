@@ -99,7 +99,7 @@ function ago(d){return d===0?'今天':d+' 天前'}
 function dstr(d){var x=new Date(Date.now()-d*864e5);return (x.getMonth()+1)+'/'+x.getDate()}
 var DB,tab='ov',rkKey='coins',sortK='last',sortD=1,q='';
 /* ============ 畫面 ============ */
-var TABS=[['ov','總覽'],['rk','排行榜'],['pl','玩家'],['sx','熱度統計'],['fd','玩家回饋'],['cf','遊戲設定']];
+var TABS=[['ov','總覽'],['rk','排行榜'],['pl','玩家'],['sx','熱度統計'],['fd','玩家回饋'],['us','用量提醒'],['cf','遊戲設定']];
 function drawTabs(){$('tabs').innerHTML='';TABS.forEach(function(t){var b=document.createElement('button');b.textContent=t[1];b.className=t[0]===tab?'on':'';b.onclick=function(){tab=t[0];drawTabs();draw()};$('tabs').appendChild(b)})}
 function trend(cur,prev){if(!prev)return'';var p=Math.round((cur-prev)/prev*100);return'<i class="'+(p>=0?'up':'dn')+'">'+(p>=0?'▲':'▼')+Math.abs(p)+'% 較昨日</i>'}
 function lineChart(vals,labels,color){
@@ -115,7 +115,8 @@ function ov(){
   var D=DB.daily,t=D[D.length-1],y=D[D.length-2],P=DB.players;
   var ret=(function(){var old=P.filter(function(p){return p.joined>=7&&p.joined<=14});if(!old.length)return 0;return Math.round(old.filter(function(p){return p.last<=7}).length/old.length*100)})();
   var wau=P.filter(function(p){return p.last<=6}).length;
-  var h='<div class="kpis">'+
+  var ue=usEst(),uw=Math.max(ue.rd/50000,ue.wr/20000),h=uw>=.6?'<div class="card" style="border:2px solid '+(uw>=.9?'#c2334d':'#d99a12')+'">⚠️ Firebase 預估用量已達免費額度的 '+Math.round(uw*100)+'%，請到「用量提醒」查看。</div>':'';
+  h+='<div class="kpis">'+
    '<div class="kpi"><span>今日登入</span><b>'+t.dau+'</b>'+trend(t.dau,y.dau)+'</div>'+
    '<div class="kpi"><span>今日新玩家</span><b>'+t.nw+'</b>'+trend(t.nw,y.nw)+'</div>'+
    '<div class="kpi"><span>近 7 日活躍</span><b>'+wau+'</b><i style="color:var(--mu)">共 '+DB.regs+' 位玩家</i></div>'+
@@ -244,9 +245,25 @@ function plBind(){document.querySelectorAll('.pldel').forEach(function(b){b.oncl
   a.textContent='刪除中…';Promise.all(DB.players.filter(function(p){return p.id}).map(function(p){return plDel(p.id)})).then(plReload).catch(function(e){alert(e.message);plReload()})}}
 function fdBind(){document.querySelectorAll('.fddel').forEach(function(b){b.onclick=function(){if(DATA.mode==='demo'||!CFT)return;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='再按一次確認刪除';return}
   fetch('https://firestore.googleapis.com/v1/projects/'+CONFIG.firebase.projectId+'/databases/(default)/documents/feedback/'+b.dataset.id+'?key='+CONFIG.firebase.apiKey,{method:'DELETE',headers:{'Authorization':'Bearer '+CFT}}).then(function(){FDD=null;draw()})}})}
+
+/* ============ Firebase 用量提醒（估算） ============ */
+var USM=20;try{USM=+localStorage.getItem('dvusm')||20}catch(e){}
+function usEst(){var D=DB.daily,dau=Math.max.apply(null,D.slice(-7).map(function(x){return x.dau})),tod=D[D.length-1].dau;
+  var rdP=USM*2+6,wrP=USM*2+8; /* 每人：30 秒拉取一次＋存檔推送＋排行榜 */
+  return{dau:dau,tod:tod,rd:dau*rdP,wr:dau*wrP,rdP:rdP,wrP:wrP}}
+function usBar(n,max,lab){var p=Math.min(100,Math.round(n/max*100)),c=p>=90?'#c2334d':p>=60?'#d99a12':'#2c8a57';return '<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>'+lab+'</span><b style="color:'+c+'">'+fmt(Math.round(n))+' / '+fmt(max)+'（'+p+'%）</b></div><div style="height:10px;background:#e6e9f0;border-radius:6px;overflow:hidden"><div style="width:'+p+'%;height:100%;background:'+c+'"></div></div></div>'}
+function us(){var e=usEst(),RD=50000,WR=20000,cap=Math.floor(Math.min(RD/e.rdP,WR/e.wrP)),worst=Math.max(e.rd/RD,e.wr/WR);
+  var st=worst>=.9?'🔴 很接近免費額度上限，建議盡快處理':worst>=.6?'🟡 用量偏高，請留意':'🟢 目前很安全';
+  var h='<div class="card"><h2>Firebase 用量提醒　'+st+'</h2><p class="note">這是依玩家人數估算的數字，不是 Firebase 的實際用量。實際數字請看下方的官方用量頁。</p>'+
+   usBar(e.rd,RD,'每日讀取（免費 50,000 次）')+usBar(e.wr,WR,'每日寫入（免費 20,000 次）')+
+   '<p>估算依據：近 7 天單日最高 <b>'+e.dau+'</b> 位活躍玩家（今天 '+e.tod+' 位），每人每天開啟約 <input type="number" id="usm" min="1" max="600" value="'+USM+'" style="width:64px;padding:6px;font-size:15px"> 分鐘，約 '+e.rdP+' 次讀取、'+e.wrP+' 次寫入。</p>'+
+   '<p>照這個使用量，免費額度大約可支撐 <b>'+fmt(cap)+'</b> 位每天活躍的玩家。目前已有 '+DB.regs+' 位登錄玩家。</p></div>'+
+   '<div class="card"><h2>怎麼看實際用量</h2><ol style="padding-left:20px;line-height:1.8"><li><a href="https://console.firebase.google.com/project/'+CONFIG.firebase.projectId+'/usage" target="_blank" rel="noopener">打開 Firebase 用量頁</a>，看「Firestore」的讀取、寫入次數。</li><li>方案是 Spark（免費）時，超過額度只會暫時無法讀寫，<b>不會被收費</b>；隔天（太平洋時間午夜）額度會重置。</li><li>若玩家變多、估算超過 60%，可以：把雲端同步檢查從 30 秒改長，或升級 Blaze 並設定預算提醒。</li></ol></div>';
+  return h}
+function usBind(){var i=$('usm');if(i)i.onchange=function(){USM=Math.max(1,Math.min(600,+i.value||20));try{localStorage.setItem('dvusm',USM)}catch(e){}draw()}}
 function draw(){
-  var v=$('view');v.innerHTML=({ov:ov,rk:rk,pl:pl,tl:tl,cf:cf,sx:sx,fd:fd})[tab]();
-  cfBind();sxBind();fdBind();plBind();var ob=$('admoff');if(ob)ob.onclick=function(){try{localStorage.removeItem('dvadmin')}catch(e){}draw()};v.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){rkKey=b.dataset.k;draw()}});
+  var v=$('view');v.innerHTML=({ov:ov,rk:rk,pl:pl,tl:tl,cf:cf,sx:sx,fd:fd,us:us})[tab]();
+  cfBind();sxBind();fdBind();plBind();usBind();var ob=$('admoff');if(ob)ob.onclick=function(){try{localStorage.removeItem('dvadmin')}catch(e){}draw()};v.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){rkKey=b.dataset.k;draw()}});
   v.querySelectorAll('th[data-s]').forEach(function(t){t.onclick=function(){var k=t.dataset.s;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=k==='name'||k==='last'?1:-1}draw()}});
   var sq=$('sq');if(sq)sq.oninput=function(){q=sq.value;var p=sq.selectionStart;draw();var n=$('sq');n.focus();n.setSelectionRange(p,p)}}
 function rfNow(){if(DATA.mode!=='live')return Promise.resolve();var t=$('rft');if(t)t.textContent='更新中…';return DATA.live().then(function(d){DB=d;draw();var x=new Date(),p=function(n){return('0'+n).slice(-2)};if($('rft'))$('rft').textContent='已更新 '+p(x.getHours())+':'+p(x.getMinutes())+':'+p(x.getSeconds())}).catch(function(e){if($('rft'))$('rft').textContent='更新失敗：'+(e&&e.message||e)})}

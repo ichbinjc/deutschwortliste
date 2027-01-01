@@ -743,6 +743,8 @@ header h1 .lg-hdr{margin-left:0}
 #codeBox .btn,#codeBox button.btn{background:#fff;color:#2a2540;border:1px solid #d8d2f0;font-weight:700}
 #codeBox input{background:#fff;color:#2a2540;border:1px solid #d8d2f0;border-radius:10px}
 
+.lb-tt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#fff1c9;color:#8a5a00;font-size:11px;font-weight:700;vertical-align:middle}.mt-t.on{outline:2px solid #e0a41a}
+
 </style>
 </head>
 <body>
@@ -4954,7 +4956,21 @@ function questScreen(){var body=frame('每日任務'),g=gs(),q=quests();
  var all=q.ids.every(function(id){return q.cl[id]}),cb=h('button','btn primary','🎁 開寶箱');cb.type='button';cb.disabled=!all||!!q.chest;if(q.chest)cb.textContent='寶箱已開啟';
  cb.onclick=function(){q.chest=1;var r=Math.random(),msg;if(r<.4){var c=30+Math.floor(Math.random()*31);g.coins+=c;msg='🪙 '+c+' 金幣'}else if(r<.65){g.items.x2xp++;msg='✨ 雙倍 XP 卡'}else if(r<.85){g.items.x2c++;msg='🪙 雙倍金幣卡'}else{var c2=80+Math.floor(Math.random()*41);g.coins+=c2;msg='💰 大獎 '+c2+' 金幣！'}
   D.save();confetti();sfx('win');D.toast('寶箱：'+msg);questScreen()};body.appendChild(cb)}
+var TTN={vswins:['對戰新星','對戰高手','不敗戰神'],plays:['常客玩家','遊戲達人','遊戲狂人'],perfect:['零失誤','完美主義者','無瑕傳說'],kinds:['遊戲老手','全能玩家','遊戲探險王'],streak:['持之以恆','日日不輟','鋼鐵意志'],xp:['經驗豐富','德語行家','經驗之王'],master:['熟字有成','過目不忘者','詞彙守護者'],wordsL:['詞彙學徒','單字學者','活字典'],bosses:['屠龍新手','獵龍人','龍族剋星'],rich:['小富翁','大富翁','德語首富'],stories:['故事迷','書蟲','故事收藏家'],rev:['勤奮學徒','複習達人','複習永動機']};
+function ttList(){var g=gs(),r=[];ACH.forEach(function(a){r.push({id:'a_'+a[0],t:a[1]+' '+a[2],s:a[2],d:'成就「'+a[2]+'」：'+a[3],u:!!g.ach[a[0]]})});
+ TRACKS.forEach(function(t){var cur=Math.max((g.tier&&g.tier[t.k])||0,tierOf(t.t,t.v(g)));(TTN[t.k]||[]).forEach(function(n,i){var need=i+2;r.push({id:'t_'+t.k+need,t:t.ic+' '+n,s:n,d:t.n+'達到'+TIERN[need].replace(/^\S+\s/,'')+'級（'+t.d+' '+t.t[need-1]+'）',u:cur>=need})})});return r}
+function ttFind(id){var a=ttList().filter(function(x){return x.id===id})[0];return a&&a.u?a:null}
+function ttShort(){var g=gs(),a=g.tt?ttFind(g.tt):null;return a?a.s:''}
+function ttCheck(){var g=gs();if(!g.tts)g.tts={};var L=ttList(),nw=[];L.forEach(function(x){if(x.u&&!g.tts[x.id]){g.tts[x.id]=1;nw.push(x)}});if(!nw.length)return;
+ var first=!g.ttd;g.ttd=1;D.save();setTimeout(function(){D.toast(first?'🏷️ 稱號系統開張了！你已解鎖 '+nw.length+' 個稱號，到「成就」裡設定':'🏷️ 解鎖新稱號：'+nw[0].t+(nw.length>1?' 等 '+nw.length+' 個':''))},1200)}
+function titleScreen(){var body=frame('稱號',achScreen),g=gs(),L=ttList(),n=L.filter(function(x){return x.u}).length;
+ body.appendChild(h('p','hint','用成就換稱號：達成成就就會解鎖稱號，選一個戴上，會顯示在大廳你的名字旁邊，也會出現在排行榜。目前解鎖 '+n+' / '+L.length+'。'));
+ var cur=g.tt&&ttFind(g.tt);body.appendChild(h('div','mt-coin','目前稱號：'+(cur?cur.t:'（未戴）')));
+ var none=h('button','btn small','不戴稱號');none.type='button';none.onclick=function(){g.tt='';D.save();try{lbUp(true)}catch(e){}titleScreen()};body.appendChild(none);
+ L.sort(function(a,b){return (b.u?1:0)-(a.u?1:0)}).forEach(function(x){var r=h('div','mt-t'+(g.tt===x.id?' on':''));r.style.opacity=x.u?1:.5;var m=h('div');m.style.flex='1';m.appendChild(h('b',null,x.t));m.appendChild(h('small',null,(x.u?'':'🔒 ')+x.d));r.appendChild(m);
+  if(x.u){var b=h('button','btn small',g.tt===x.id?'使用中':'戴上');b.type='button';b.disabled=g.tt===x.id;b.onclick=function(){g.tt=x.id;D.save();D.toast('已戴上「'+x.s+'」');try{lbUp(true)}catch(e){}titleScreen()};r.appendChild(b)}body.appendChild(r)})}
 function achScreen(){var body=frame('成就'),g=gs();
+ var tb=h('button','btn primary','🏷️ 我的稱號（用成就換稱號）');tb.type='button';tb.onclick=titleScreen;body.appendChild(tb);
  body.appendChild(h('p','hint','每一項成就分銅、銀、金、傳奇四級，升級會送金幣。'));
  TRACKS.forEach(function(t){var v=t.v(g),ti=tierOf(t.t,v),nx=t.t[ti],r=h('div','mt-t');
   r.appendChild(h('i',null,t.ic));var m=h('div');m.appendChild(h('b',null,t.n+'　'+TIERN[ti]));m.appendChild(h('small',null,t.d+'：'+v+(nx?' / '+nx:'（已滿級）')));
@@ -5242,11 +5258,11 @@ function yrFoot(s,body,id){var Y=yrSt(),n=s.n,td=yrDay(),done=!!Y.r[n];
 var HUBY=0,HUBL=false;
 function hub(){hub0();if(!HUBL){HUBL=true;box.addEventListener('click',function(){if(box.querySelector('.g-hero'))HUBY=window.pageYOffset||document.documentElement.scrollTop||0},true)}
   var y=HUBY;HUBY=0;if(y>0){var go=function(){window.scrollTo(0,y)};go();requestAnimationFrame(function(){go();setTimeout(go,60)})}}
-function hub0(){PAR=null;try{lbUp()}catch(e){}
+function hub0(){PAR=null;try{lbUp()}catch(e){}try{ttCheck()}catch(e){}
   VSM.leave();stopAll();var g=gs();box.textContent='';reviewCoins();
   var L=lvl(g.xp),b0=need(L-1),b1=need(L),pct=Math.round((g.xp-b0)/(b1-b0)*100);
   var hero=h('div','g-hero'),lv=h('div','g-lv','Lv'+L),inf=h('div');inf.style.flex='1';
-  inf.appendChild(h('div','t',(g.av&&g.av.name?g.av.name+'・':'')+(g.equip.title?g.equip.title+'・':'')+TITLES[Math.min(L-1,TITLES.length-1)]));if(g.equip.frame)lv.className+=' '+g.equip.frame;
+  inf.appendChild(h('div','t',(g.av&&g.av.name?g.av.name+'・':'')+(ttShort()?ttShort()+'・':'')+(g.equip.title?g.equip.title+'・':'')+TITLES[Math.min(L-1,TITLES.length-1)]));if(g.equip.frame)lv.className+=' '+g.equip.frame;
   var bar=h('div','g-xp'),bi=document.createElement('i');bi.style.width=pct+'%';bar.appendChild(bi);inf.appendChild(bar);
   inf.appendChild(h('small',null,'XP '+g.xp+' / '+b1+'　連續 '+((g.last===D.today()||g.last===yest())?g.streak:0)+' 天'));
   inf.appendChild(h('small',null,'🪙 '+g.coins+'　💎 '+g.gems+'　複習 '+g.rp.n+'/40　遊戲 '+((g.gd&&g.gd.d===D.today())?g.gd.n:0)+'/150'));hero.appendChild(lv);hero.style.cursor='pointer';hero.setAttribute('role','button');hero.title='點一下進入衣櫃';hero.onclick=function(){wardrobeScreen()};loadAv(function(){setTimeout(function(){if(!lv.isConnected)return;var E=avState();lv.textContent='';lv.className+=' g-av';var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','avsvg'+(g.avstill?' still':''));lv.appendChild(sv);window.AV.draw(sv,E,'44 40 152 150');lv.appendChild(h('span','g-lvtag','Lv'+L))},0)});hero.appendChild(inf);box.appendChild(hero);try{box.appendChild(seaBanner());seaTheme()}catch(e){}try{box.appendChild(yrBanner())}catch(e){}if(CFGMQ){var mw=h('div','av-mq'),mi=h('div','av-mqi'),tx='📢 '+CFGMQ;[tx,tx].forEach(function(t){mi.appendChild(h('span',null,t+'　　・　　'))});mi.style.animationDuration=Math.max(15,Math.round(tx.length*0.6))+'s';mw.appendChild(mi);mw.setAttribute('role','marquee');mw.setAttribute('aria-label',tx);mw.style.margin='8px 0';box.appendChild(mw)}box.appendChild(loginCard());box.appendChild(evCard());box.appendChild(metaBar());
@@ -6037,9 +6053,9 @@ function lbUp(force){var L=lbl();if(!L.g)return;var an=lbName();if(an&&L.name!==
   lbAuth(function(tok,uid){L=lbl();L.busy=0;if(!tok){lbSv(L);return}
     var t=D.today();L.days=L.days||[];if(L.days[L.days.length-1]!==t)L.days.push(t);if(L.days.length>90)L.days=L.days.slice(-90);if(!L.joined)L.joined=t;
     var s=lbStat(),f=function(v){return {integerValue:String(v)}},sv=function(v){return {stringValue:v}};
-    var body={fields:{name:sv(L.name),coins:f(Math.min(s.coins,2000000)),gems:f(Math.min(s.gems,100000)),words:f(Math.min(s.words,20000)),streak:f(Math.min(s.streak,5000)),xp:f(Math.min(s.xp,5000000)),lv:f(Math.min(s.lv,500)),sp:f(s.sp|0),wp:f(s.wp|0),joined:sv(L.joined),last:sv(t),days:{arrayValue:{values:L.days.map(sv)}},v:f(1)}};
-    fetch(FSU+'/players/'+uid,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)}).then(function(r){L=lbl();if(r.ok){L.up=Date.now();L.fail=0;stUp(tok,uid)}else L.fail=r.status;lbSv(L)}).catch(function(){})},function(){})}
-function lbFetch(field,cb){fetch(FSU+':runQuery?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:Object.assign({from:[{collectionId:'players'}],orderBy:[{field:{fieldPath:field},direction:'DESCENDING'}],limit:10},(field==='sp'||field==='wp')?{where:{fieldFilter:{field:{fieldPath:field},op:'GREATER_THAN_OR_EQUAL',value:{integerValue:String(lbBase(field))}}}}:{})})}).then(function(r){return r.json()}).then(function(a){if(!Array.isArray(a))return cb(null);cb(a.filter(function(x){return x.document}).map(function(x){var f=x.document.fields||{};return {id:x.document.name.split('/').pop(),name:(f.name||{}).stringValue||'?',v:+((f[field]||{}).integerValue||0)%((field==='sp'||field==='wp')?1000000:1e15)}}))}).catch(function(){cb(null)})}
+    var body={fields:{name:sv(L.name),coins:f(Math.min(s.coins,2000000)),gems:f(Math.min(s.gems,100000)),words:f(Math.min(s.words,20000)),streak:f(Math.min(s.streak,5000)),xp:f(Math.min(s.xp,5000000)),lv:f(Math.min(s.lv,500)),sp:f(s.sp|0),wp:f(s.wp|0),joined:sv(L.joined),last:sv(t),days:{arrayValue:{values:L.days.map(sv)}},v:f(1)}};var tt0=ttShort();if(tt0&&!(L.nott&&Date.now()-L.nott<36e5))body.fields.tt=sv(tt0.slice(0,10));
+    var put=function(bd,again){return fetch(FSU+'/players/'+uid,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(bd)}).then(function(r){L=lbl();if(r.ok){L.up=Date.now();L.fail=0;stUp(tok,uid)}else if(r.status===403&&bd.fields.tt&&again){L.nott=Date.now();lbSv(L);delete bd.fields.tt;return put(bd,0)}else L.fail=r.status;lbSv(L)})};put(body,1).catch(function(){})},function(){})}
+function lbFetch(field,cb){fetch(FSU+':runQuery?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:Object.assign({from:[{collectionId:'players'}],orderBy:[{field:{fieldPath:field},direction:'DESCENDING'}],limit:10},(field==='sp'||field==='wp')?{where:{fieldFilter:{field:{fieldPath:field},op:'GREATER_THAN_OR_EQUAL',value:{integerValue:String(lbBase(field))}}}}:{})})}).then(function(r){return r.json()}).then(function(a){if(!Array.isArray(a))return cb(null);cb(a.filter(function(x){return x.document}).map(function(x){var f=x.document.fields||{};return {id:x.document.name.split('/').pop(),name:(f.name||{}).stringValue||'?',tt:(f.tt||{}).stringValue||'',v:+((f[field]||{}).integerValue||0)%((field==='sp'||field==='wp')?1000000:1e15)}}))}).catch(function(){cb(null)})}
 function lbCount(field,v,cb){var q={from:[{collectionId:'players'}]};if(field)q.where={fieldFilter:{field:{fieldPath:field},op:'GREATER_THAN',value:{integerValue:String(v)}}};
   fetch(FSU+':runAggregationQuery?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{aggregations:[{alias:'c',count:{}}],structuredQuery:q}})}).then(function(r){return r.json()}).then(function(a){try{cb(+a[0].result.aggregateFields.c.integerValue)}catch(e){cb(null)}}).catch(function(){cb(null)})}
 var LBT=[['coins','🪙 累積金幣'],['gems','💎 累積鑽石'],['words','📖 單字量'],['streak','🔥 連續登入'],['xp','⭐ 經驗值']];
@@ -6057,7 +6073,7 @@ function lbScreen(tab){var body=frame('排行榜'),L=lbl();if(typeof tab!=='stri
   setTimeout(function(){lbFetch(tab,function(r){list.textContent='';if(!r){list.appendChild(h('p','hint','目前連不上排行榜，請稍後再試。'));return}
     if(!r.length){list.appendChild(h('p','hint','還沒有人上榜，你可能是第一個！'));return}
     var mx=Math.max(1,r[0].v),me=lbl().uid;
-    r.forEach(function(p,i){var row=h('div','lb-row'+(p.id===me?' me':''));row.appendChild(h('span','lb-no'+(i<3?' g'+(i+1):''),String(i+1)));row.appendChild(h('span','lb-nm',fbCheck(p.name,1)?'玩家':p.name));var bar=h('span','lb-bar'),ii=h('i');ii.style.width=Math.max(4,p.v/mx*100)+'%';bar.appendChild(ii);row.appendChild(bar);row.appendChild(h('span','lb-v',p.v.toLocaleString('en-US')));list.appendChild(row)})})},900);
+    r.forEach(function(p,i){var row=h('div','lb-row'+(p.id===me?' me':''));row.appendChild(h('span','lb-no'+(i<3?' g'+(i+1):''),String(i+1)));var nm=h('span','lb-nm',fbCheck(p.name,1)?'玩家':p.name);if(p.tt&&!fbCheck(p.tt,1)){var tg=h('small','lb-tt',p.tt);nm.appendChild(tg)}row.appendChild(nm);var bar=h('span','lb-bar'),ii=h('i');ii.style.width=Math.max(4,p.v/mx*100)+'%';bar.appendChild(ii);row.appendChild(bar);row.appendChild(h('span','lb-v',p.v.toLocaleString('en-US')));list.appendChild(row)})})},900);
   var rk=h('p','lb-rk','');body.appendChild(rk);setTimeout(function(){var mv=lbStat()[tab];if((tab==='sp'||tab==='wp')&&!mv){rk.textContent=(tab==='sp'?'本季':'本週')+'還沒有積分，先去玩一局吧！';return}lbCount(tab,mv,function(ahead){if(ahead===null)return;if(tab==='sp'||tab==='wp'){rk.textContent='你的'+(tab==='sp'?'本季':'本週')+'名次：第 '+(ahead+1)+' 名（積分 '+(mv%1000000)+'）';return}lbCount(null,0,function(tot){rk.textContent='你的名次：第 '+(ahead+1)+' 名'+(tot?'／共 '+tot+' 人':'')})})},1500);
   var me=h('p','hint','你的角色名字：'+L.name+'（與角色共用）　');var ch=h('button','btn small','🪪 用改名卡改名');ch.type='button';ch.onclick=function(){renameCard(function(){lbUp(true);lbScreen(tab)})};me.appendChild(ch);body.appendChild(me)}
 document.addEventListener('visibilitychange',function(){if(document.hidden)lbUp()});
@@ -6286,6 +6302,7 @@ function fixHelp(){var h=document.getElementById('tab-help');if(!h||h.dataset.v3
   '<li><b>讀文章時點單字</b>：在故事閱讀和年度連載裡，點任何一個德文字都會顯示中文解釋（人名、地名、動詞變化形、複數形都有）。</li>'+
   '<li>功能選單裡還有<b>🗺️ 單字探險地圖</b>（關卡與 Boss）、<b>🎲 每日事件</b>、<b>🎰 扭蛋機</b>、<b>📚 故事閱讀</b>（含連載）、<b>🗓️ 週任務</b>。</li></ul></div>'+
   '<h3>金幣、鑽石、任務與成就</h3><div class="box"><ul>'+
+  '<li><b>🏷️ 稱號</b>：在「成就與排行」→「成就」最上面的按鈕進入。達成成就（15 個徽章、12 條成就軌道的銀／金／傳奇級）就會解鎖稱號，可以戴上一個，顯示在大廳你的名字旁邊，登入 Google 的玩家也會顯示在排行榜名字後面。解鎖新稱號時會跳出提示。</li>'+
   '<li>玩遊戲、複習單字都能賺<b>金幣</b>（複習每天最多 40 枚；遊戲每天前 150 枚全額，超過的部分只算 20%）。容易刷分的遊戲倍率較低，需要拼字或動腦的較高。</li>'+
   '<li><b>💎 鑽石</b>較稀有，可換特別的角色與寵物小屋擺設。來源有：每週寶箱、連續登入第 7 天、成就軌道、單字探險地圖（Boss 首次通關、金寶箱、整張地圖全通）、賽季任務與賽季商店、年度連載的連讀獎勵，以及扭蛋偶爾會抽到。</li>'+
   '<li>所有「每天」的任務、獎勵與次數，都是以你裝置的<b>當地時間 0 點</b>重置。</li>'+
