@@ -746,10 +746,16 @@ header h1 .lg-hdr{margin-left:0}
 .lb-tt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#fff1c9;color:#8a5a00;font-size:11px;font-weight:700;vertical-align:middle}.mt-t.on{outline:2px solid #e0a41a}
 .tw-hero{font-size:64px;text-align:center;margin:8px 0}
 .tw-h{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.tw-q .b-q{background:var(--card,#fff);border-radius:14px}
-.tw-r{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border-radius:14px;border:2px solid var(--gold,#c9a227);background:var(--card,#fff);color:inherit;font:inherit}
+.tw-r{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border-radius:14px;border:2px solid var(--gold,#c9a227);background:var(--surface);color:inherit;font:inherit}
 .tw-r b{display:block;font-size:17px}.tw-r small{opacity:.75}
 .tw-fb{margin-top:12px;padding:12px;border-radius:12px;background:rgba(194,51,77,.1)}
+.evo-ov{position:fixed;inset:0;background:rgba(10,8,40,.78);z-index:9999;display:grid;place-items:center;padding:20px}
+.evo-c{background:var(--surface);color:var(--ink);border-radius:20px;padding:24px 20px;text-align:center;max-width:320px;border:2px solid var(--gold,#c9a227)}
+.evo-e{font-size:44px;animation:evp 1s ease-in-out infinite alternate}@keyframes evp{to{transform:scale(1.15)}}
+.ms-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.ms-t{font-weight:700;font-size:17px;margin-bottom:8px}.ms-who{display:flex;align-items:center;gap:8px;margin-bottom:6px}.ms-av{font-size:32px}
+.ms-line{margin:6px 0;padding:8px 10px;border-radius:12px;background:rgba(120,120,180,.12);line-height:1.6}.ms-end{background:rgba(201,162,39,.18)}
+.ms-goal{margin:10px 0}
 
 </style>
 </head>
@@ -4618,7 +4624,7 @@ var GCAP=150;/* 每天前 150 金幣全額，超過的部分只算 20% */
 function metaFinish(o,nb){var g=gs(),win=o.win!==false&&o.score>0;evBump('play');
  var bx=g.buff.xp&&g.items.x2xp>0,bc=g.buff.c&&g.items.x2c>0;
  var fs=fxSum();if(bx){o.xp*=2;g.items.x2xp--;g.buff.xp=false}
- if(fs.x)o.xp=Math.round(o.xp*(1+fs.x/100));if(petMood()>=70)o.xp=Math.round(o.xp*1.03);
+ if(fs.x)o.xp=Math.round(o.xp*(1+fs.x/100));if(petMood()>=70){var pp=petData();o.xp=Math.round(o.xp*(1+PSTG[petStg(petLv(pp))].x/100))}
  var coins=Math.round(o.xp*.5)+(nb?5:0)+(win?3:0);if(dif()==='newbie'&&o.key!=='chain')coins=Math.max(1,Math.round(coins*.5));if(fs.c)coins=Math.round(coins*(1+fs.c/100));if(win)coins+=fs.w;if(bc){coins*=2;g.items.x2c--;g.buff.c=false}
  var gd=g.gd=(g.gd&&g.gd.d===D.today())?g.gd:{d:D.today(),n:0},room=Math.max(0,GCAP-gd.n),capped=coins>room;if(capped)coins=room+Math.round((coins-room)*.2);gd.n+=coins;
  g.coins+=coins;g.st.plays++;g.st.kinds[o.key]=1;if(!(o.wrong||[]).length&&win)g.st.perfect++;
@@ -4647,7 +4653,7 @@ var SHOP=[
 /* ---- 合併後的選單：商店 / 任務 / 成就與排行 ---- */
 function subMenu(title,items,self){PAR=null;var body=frame(title);items.forEach(function(i){var b=h('button','sm-b');b.type='button';b.appendChild(h('b',null,i[0]));if(i[2])b.appendChild(h('small',null,i[2]));b.onclick=function(){PAR=self;i[1]()};body.appendChild(b)})}
 function shopMenu(){var g=gs();subMenu('🛍️ 商店',[['🪙 道具・稱號・等級框',shopScreen,'雙倍卡、改名卡、稱號、等級框　🪙 '+g.coins+'　💎 '+g.gems],['👤 角色商店',avatarScreen,'髮型、服裝、帽子、配件、寵物、背景'],['👗 衣櫃',wardrobeScreen,'已買的東西換裝／脫下'],['🐾 寵物小屋',petScreen,'擺設與寵物'],['📖 收藏圖鑑',collectScreen,'看已蒐集與未蒐集的東西'],['🎰 扭蛋機',gachaScreen,'限定商品 0.9%']],shopMenu)}
-function taskMenu(){var q=quests(),done=q.ids.filter(function(id){return qprog(q,id)>=qdef(id).need}).length;subMenu('📜 任務',[['📜 每日任務 '+done+'/3',questScreen,'每天 0 點重置'],['🗓️ 週任務',weeklyScreen,'每週的挑戰與寶箱'],['🎲 每日事件',eventScreen,'今天的限時活動']],taskMenu)}
+function taskMenu(){var q=quests(),done=q.ids.filter(function(id){return qprog(q,id)>=qdef(id).need}).length;subMenu('📜 任務',[['📖 主線劇情'+msBadge(),msOpen,'跟著小鈴冒險，一章一章闖關（共 '+MS.length+' 章）'],['📜 每日任務 '+done+'/3',questScreen,'每天 0 點重置'],['🗓️ 週任務',weeklyScreen,'每週的挑戰與寶箱'],['🎲 每日事件',eventScreen,'今天的限時活動']],taskMenu)}
 function honorMenu(){subMenu('🏆 成就與排行',[['🏆 成就',achScreen,'徽章與稱號'],['📊 排行榜',lbScreen,'賽季榜・每週榜・永久榜']],honorMenu)}
 function metaBar(){var g=gs(),q=quests(),done=q.ids.filter(function(id){return qprog(q,id)>=qdef(id).need}).length,row=h('div','mt-nav');
  [['🛍️ 商店',shopMenu],['📜 任務 '+done+'/3',taskMenu],['🏆 成就與排行',honorMenu],['🗺️ 單字探險地圖',mapScreen],['📚 故事閱讀',storyList],['📕 錯題本 '+Object.keys(gs().wb||{}).length,wrongScreen]].forEach(function(x){var b=h('button','mt-b',x[0]);b.type='button';b.onclick=x[1];row.appendChild(b)});
@@ -4699,7 +4705,7 @@ function buildCollect(body){body.textContent='';var g=gs(),A=window.AV;g.colr=g.
  colMiles().forEach(function(m){var key=C.k+m[0],ok=pc>=m[0],got=g.colr[key],bt=h('button','btn small',got?m[0]+'% 已領取 ✓':ok?'領取 '+m[0]+'% 🪙'+m[1]:m[0]+'% 🪙'+m[1]);bt.type='button';bt.disabled=!ok||!!got;bt.onclick=function(){g.colr[key]=1;g.coins+=m[1];D.save();sfx('ok');D.toast('獲得 🪙'+m[1]);buildCollect(body)};cb.appendChild(bt)});sec.appendChild(cb);body.appendChild(sec);
  var grid=h('div','av-grid col-grid');body.appendChild(grid);
  C.all.slice().sort(function(a,b){return (b[2]-a[2])||(a[3]-b[3])}).forEach(function(x,i){var PD=C.k==='pdec',has=PD?!!pdec().own[x[0]]:!!g.avown[C.k+':'+x[0]],b=h('div','av-it'+(x[2]>=2?' l'+x[2]:'')+(has?'':' col-off'));
-  var thumb=document.createElementNS('http://www.w3.org/2000/svg','svg');thumb.setAttribute('class','atelier-thumb');thumb.setAttribute('aria-hidden','true');var sample=A.def();sample[C.k]=x[0];if(A.fix)A.fix(sample);A.draw(thumb,sample,({hair:'44 30 152 130',hat:'44 20 152 130',acc:'44 30 152 130',outfit:'30 120 180 150',hold:'30 120 180 150',pet:'0 180 150 140'})[C.k]);var pf='cl'+C.k+i+'_';thumb.innerHTML=thumb.innerHTML.replace(/id="([^"]+)"/g,function(_,id){return 'id="'+pf+id+'"'}).replace(/url\(#([^)]*)\)/g,function(_,id){return 'url(#'+pf+id+')'});if(PD){thumb=document.createElementNS('http://www.w3.org/2000/svg','svg');thumb.setAttribute('class','atelier-thumb');thumb.setAttribute('aria-hidden','true');thumb.setAttribute('viewBox',({wall:'80 140 80 80',top:'0 140 240 60',left:'8 205 70 120',right:'168 205 70 120',floor:'30 270 180 56'})[x[6]]||'0 140 240 180');thumb.innerHTML='<rect x="-50" y="100" width="400" height="260" fill="#efe6ff"/>'+x[5]}
+  var thumb=document.createElementNS('http://www.w3.org/2000/svg','svg');thumb.setAttribute('class','atelier-thumb');thumb.setAttribute('aria-hidden','true');var sample=A.def();sample[C.k]=x[0];if(A.fix)A.fix(sample);A.draw(thumb,sample,({hair:'44 30 152 130',hat:'44 20 152 130',acc:'44 30 152 130',outfit:'30 120 180 150',hold:'30 120 180 150',pet:'0 180 150 140'})[C.k]);var pf='cl'+C.k+i+'_';thumb.innerHTML=thumb.innerHTML.replace(/id="([^"]+)"/g,function(_,id){return 'id="'+pf+id+'"'}).replace(/url\(#([^)]*)\)/g,function(_,id){return 'url(#'+pf+id+')'});if(PD){thumb=document.createElementNS('http://www.w3.org/2000/svg','svg');thumb.setAttribute('class','atelier-thumb');thumb.setAttribute('aria-hidden','true');thumb.setAttribute('viewBox',({wall:'80 140 80 80',top:'0 140 240 60',left:'8 205 70 120',right:'168 205 70 120',floor:'30 270 180 56',pet:'80 270 80 50'})[x[6]]||'0 140 240 180');thumb.innerHTML='<rect x="-50" y="100" width="400" height="260" fill="#efe6ff"/>'+x[5]}
   b.appendChild(thumb);
   b.appendChild(h('div','n',has?x[1]:x[1]));var m=h('div','m');m.appendChild(h('span','av-bd av-r'+x[2],A.RN[x[2]]));var on=PD&&has&&pdec().on[x[6]]===x[0];m.appendChild(h('span',has?'av-own':null,PD&&has?(on?'擺放中 ✓（點一下收起）':'已收集（點一下擺上）'):has?'已收集 ✓':(x[4]?'限定':'未收集')));b.appendChild(m);
   if(PD&&has){b.style.cursor='pointer';b.onclick=function(){var d=pdec();if(d.on[x[6]]===x[0])delete d.on[x[6]];else d.on[x[6]]=x[0];D.save();sfx('ok');buildCollect(body)}}
@@ -4741,12 +4747,16 @@ function weeklyScreen(){var body=frame('週任務'),g=gs(),w=wquests();
 /* ---------- 單字養成寵物 ---------- */
 var PET_TAP_MAX=20;
 function petData(){var g=gs();if(!g.pt)g.pt={food:2,mood:60,t:Date.now(),fd:{d:'',n:0,w:0},fed:0,taps:{d:'',n:0}};return g.pt}
-function petTick(){var p=petData(),now=Date.now(),hr=Math.max(0,(now-(p.t||now))/3600000);p.mood=Math.max(0,Math.round((p.mood-hr*2.5)*10)/10);p.t=now;
+function petTick(){var p=petData(),now=Date.now(),hr=Math.max(0,(now-(p.t||now))/3600000);p.mood=Math.max(0,Math.round((p.mood-hr*petDecay())*10)/10);p.t=now;
  var t=D.today();if(p.fd.d!==t)p.fd={d:t,n:p.fd.n&&0,w:0,got:0};var rev=(D.S.rev||{})[t]||0,earn=Math.min(5,Math.floor(rev/10))+Math.min(3,p.fd.w||0),got=p.fd.got||0;if(earn>got){p.food+=earn-got;p.fd.got=earn}return p}
 function petMood(){var g=gs();if(!g.pt)return 0;return petTick().mood}
 function petWin(){var p=petData(),t=D.today();if(p.fd.d!==t)p.fd={d:t,n:0,w:0,got:0};p.fd.w=(p.fd.w||0)+1}
 function petFace(m){return m>=80?'😆':m>=60?'😊':m>=35?'😐':m>=15?'😟':'😢'}
 function petLv(p){return Math.floor((p.fed||0)/5)+1}
+var PSTG=[{n:'幼年期',ic:'🌱',from:1,x:3,col:'#9be08a'},{n:'成長期',ic:'🌿',from:5,x:4,col:'#7fd0ff'},{n:'成熟期',ic:'🌟',from:10,x:5,col:'#ffd54a'},{n:'傳說期',ic:'👑',from:20,x:6,col:'#d9a0ff'}];
+function petStg(lv){var s=0;PSTG.forEach(function(t,i){if(lv>=t.from)s=i});return s}
+function petWarm(){var d=pdec(),n=0;PDEC.forEach(function(it){if(d.own[it[0]]&&d.on[it[2]]===it[0])n++});return n}
+function petDecay(){return 2.5*(1-Math.min(.5,petWarm()*.05))}
 
 var PDEC=[
  ['frame','小花掛畫','wall',60,'<rect x="104" y="168" width="32" height="26" rx="3" fill="#c98f5a" stroke="#4a3552" stroke-width="2"/><rect x="109" y="173" width="22" height="16" fill="#bfe6ff"/><circle cx="120" cy="181" r="5" fill="#ff8fb1"/><circle cx="116" cy="180" r="2.5" fill="#ffd54a"/><path d="M114,194 L114,189 M126,194 L126,189" stroke="#7a9" stroke-width="2"/>'],
@@ -4781,10 +4791,22 @@ var PDEC=[
  ['chandelier','水晶吊燈','top',0,'<path d="M120,148 L120,166" stroke="#4a3552" stroke-width="2"/><path d="M90,170 L150,170 L142,184 L98,184Z" fill="#ffd45a" stroke="#4a3552" stroke-width="2"/>'+[96,108,120,132,144].map(function(x,i){return '<path d="M'+x+',184 l-4,10 l4,8 l4,-8z" fill="#bff3ff" stroke="#3a8ab0" stroke-width="1.2"><animate attributeName="opacity" values=".6;1;.6" dur="'+(1.4+i*.3)+'s" repeatCount="indefinite"/></path>'}).join(''),'',6],
  ['dome','星空穹頂','wall',0,'<path d="M70,214 C70,150 170,150 170,214Z" fill="#1b1250" stroke="#4a3552" stroke-width="2"/>'+[[94,190],[112,178],[130,186],[148,198],[104,204],[138,172],[120,200]].map(function(p,i){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2" fill="#fff"><animate attributeName="opacity" values=".3;1;.3" dur="'+(1+i*.35)+'s" repeatCount="indefinite"/></circle>'}).join('')+'<path d="M146,170 l8,6 -4,0z" fill="#ffd45a"/>','',8],
  ['fountain','黃金噴泉','right',0,'<ellipse cx="206" cy="302" rx="30" ry="8" fill="#e0b030" stroke="#7a521a" stroke-width="2"/><path d="M190,300 L194,276 L218,276 L222,300Z" fill="#ffd45a" stroke="#7a521a" stroke-width="2"/><rect x="203" y="248" width="6" height="30" fill="#e0b030" stroke="#7a521a" stroke-width="1.6"/><ellipse cx="206" cy="248" rx="16" ry="5" fill="#ffd45a" stroke="#7a521a" stroke-width="1.8"/>'+[0,1,2].map(function(i){return '<path d="M206,244 Q'+(190+i*16)+',222 '+(184+i*22)+',260" stroke="#8fd8ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="4 5"><animate attributeName="stroke-dashoffset" values="0;-18" dur="1s" repeatCount="indefinite"/></path>'}).join(''),'',10],
- ['diarug','鑽石地毯','floor',0,'<ellipse cx="120" cy="306" rx="84" ry="13" fill="#2a2a6a" stroke="#ffd45a" stroke-width="2.4"/><ellipse cx="120" cy="306" rx="60" ry="9" fill="#3a3a90"/>'+[[84,306],[102,310],[120,312],[138,310],[156,306]].map(function(p,i){return '<path d="M'+p[0]+','+p[1]+' l-6,-6 l6,-8 l6,8z" fill="#bff3ff" stroke="#3a8ab0" stroke-width="1"><animate attributeName="opacity" values=".6;1;.6" dur="'+(1.2+i*.3)+'s" repeatCount="indefinite"/></path>'}).join(''),'',5]
+ ['diarug','鑽石地毯','floor',0,'<ellipse cx="120" cy="306" rx="84" ry="13" fill="#2a2a6a" stroke="#ffd45a" stroke-width="2.4"/><ellipse cx="120" cy="306" rx="60" ry="9" fill="#3a3a90"/>'+[[84,306],[102,310],[120,312],[138,310],[156,306]].map(function(p,i){return '<path d="M'+p[0]+','+p[1]+' l-6,-6 l6,-8 l6,8z" fill="#bff3ff" stroke="#3a8ab0" stroke-width="1"><animate attributeName="opacity" values=".6;1;.6" dur="'+(1.2+i*.3)+'s" repeatCount="indefinite"/></path>'}).join(''),'',5],
+ ['poster','星空海報','wall',90,'<rect x="102" y="160" width="36" height="46" rx="2" fill="#2a2a7a" stroke="#4a3552" stroke-width="2"/><circle cx="112" cy="174" r="2" fill="#fff"/><circle cx="128" cy="182" r="1.6" fill="#fff"/><path d="M120,188 l3,7 7,1 -5,5 2,7 -7,-4 -7,4 2,-7 -5,-5 7,-1z" fill="#ffd54a"/>'],
+ ['cert','獎狀框','wall',70,'<rect x="98" y="166" width="44" height="32" fill="#fff8e0" stroke="#4a3552" stroke-width="2.4"/><path d="M106,176 h28 M106,182 h22" stroke="#c98f5a" stroke-width="2"/><circle cx="130" cy="190" r="5" fill="#e8322f"/><path d="M127,194 l-2,7 5,-3 5,3 -2,-7" fill="#e8322f"/>'],
+ ['cloudtop','雲朵吊飾','top',80,'<path d="M40,148 L40,164 M120,148 L120,170 M200,148 L200,164" stroke="#4a3552" stroke-width="1.4"/><g fill="#fff" stroke="#4a3552" stroke-width="1.6"><ellipse cx="40" cy="172" rx="16" ry="8"/><ellipse cx="120" cy="178" rx="20" ry="9"/><ellipse cx="200" cy="172" rx="16" ry="8"/></g>'],
+ ['sofa','小沙發','left',150,'<rect x="12" y="276" width="60" height="26" rx="8" fill="#7ab8ff" stroke="#4a3552" stroke-width="2"/><rect x="8" y="262" width="14" height="40" rx="6" fill="#5a9be0" stroke="#4a3552" stroke-width="2"/><rect x="62" y="262" width="14" height="40" rx="6" fill="#5a9be0" stroke="#4a3552" stroke-width="2"/><rect x="24" y="264" width="36" height="16" rx="6" fill="#9cc9ff" stroke="#4a3552" stroke-width="1.6"/>'],
+ ['cactus','小仙人掌','left',50,'<path d="M24,304 L50,304 L46,286 L28,286Z" fill="#d9805a" stroke="#4a3552" stroke-width="2"/><rect x="32" y="250" width="10" height="38" rx="5" fill="#5fbf6a" stroke="#4a3552" stroke-width="2"/><path d="M32,268 q-10,0 -10,-10 M42,262 q10,0 10,-8" stroke="#3a9a46" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="37" cy="250" r="3" fill="#ff8fb1"/>'],
+ ['desk','小書桌','right',130,'<rect x="172" y="268" width="60" height="8" rx="2" fill="#b8814f" stroke="#4a3552" stroke-width="2"/><path d="M178,276 L178,304 M226,276 L226,304" stroke="#8a5a3a" stroke-width="4"/><rect x="186" y="256" width="22" height="12" fill="#fff" stroke="#4a3552" stroke-width="1.6"/><path d="M190,260 h14 M190,264 h10" stroke="#8fd0ff" stroke-width="1.6"/><rect x="212" y="252" width="8" height="16" fill="#ff8fb1" stroke="#4a3552" stroke-width="1.4"/>'],
+ ['piano','迷你鋼琴','right',220,'<rect x="170" y="262" width="64" height="40" rx="4" fill="#3a3352" stroke="#4a3552" stroke-width="2"/><rect x="174" y="280" width="56" height="12" fill="#fff" stroke="#4a3552" stroke-width="1.4"/><rect x="180" y="280" width="4" height="7" fill="#222"/><rect x="188" y="280" width="4" height="7" fill="#222"/><rect x="196" y="280" width="4" height="7" fill="#222"/><rect x="204" y="280" width="4" height="7" fill="#222"/><rect x="212" y="280" width="4" height="7" fill="#222"/><rect x="220" y="280" width="4" height="7" fill="#222"/><path d="M174,268 h56" stroke="#8a8ab0" stroke-width="2"/>'],
+ ['stars','星星地毯','floor',100,'<ellipse cx="120" cy="306" rx="82" ry="13" fill="#4a5ac8" stroke="#4a3552" stroke-width="2"/><path d="M70,300 l2,4 5,.6 -3.6,3.4 1,5 -4.4,-2.6 -4.4,2.6 1,-5 -3.6,-3.4 5,-.6z" fill="#ffd54a"/><path d="M100,306 l2,4 5,.6 -3.6,3.4 1,5 -4.4,-2.6 -4.4,2.6 1,-5 -3.6,-3.4 5,-.6z" fill="#ffd54a"/><path d="M130,300 l2,4 5,.6 -3.6,3.4 1,5 -4.4,-2.6 -4.4,2.6 1,-5 -3.6,-3.4 5,-.6z" fill="#ffd54a"/><path d="M158,306 l2,4 5,.6 -3.6,3.4 1,5 -4.4,-2.6 -4.4,2.6 1,-5 -3.6,-3.4 5,-.6z" fill="#ffd54a"/><path d="M86,311 l2,4 5,.6 -3.6,3.4 1,5 -4.4,-2.6 -4.4,2.6 1,-5 -3.6,-3.4 5,-.6z" fill="#ffd54a"/><path d="M146,311 l2,4 5,.6 -3.6,3.4 1,5 -4.4,-2.6 -4.4,2.6 1,-5 -3.6,-3.4 5,-.6z" fill="#ffd54a"/>'],
+ ['bed','寵物窩','pet',80,'<ellipse cx="120" cy="308" rx="34" ry="9" fill="#ffb37a" stroke="#4a3552" stroke-width="2"/><ellipse cx="120" cy="306" rx="24" ry="6" fill="#ffe0c2"/><path d="M90,304 Q96,292 108,294" stroke="#4a3552" stroke-width="0"/>'],
+ ['bowl','寵物飯碗','pet',40,'<path d="M100,300 L140,300 L134,312 L106,312Z" fill="#6cb5ff" stroke="#4a3552" stroke-width="2"/><ellipse cx="120" cy="300" rx="20" ry="4" fill="#9cd0ff" stroke="#4a3552" stroke-width="1.6"/><circle cx="114" cy="298" r="3" fill="#a8693a"/><circle cx="124" cy="297" r="3" fill="#a8693a"/>'],
+ ['ball','彩色小球','pet',30,'<circle cx="150" cy="306" r="9" fill="#ff6b9a" stroke="#4a3552" stroke-width="2"/><path d="M143,304 q7,-6 14,0" stroke="#fff" stroke-width="2.4" fill="none"/><circle cx="96" cy="310" r="6" fill="#ffd54a" stroke="#4a3552" stroke-width="1.8"/>'],
+ ['bone','骨頭玩具','pet',50,'<g transform="rotate(-14 120 308)"><rect x="100" y="304" width="40" height="8" rx="3" fill="#fff4dc" stroke="#4a3552" stroke-width="2"/><circle cx="100" cy="304" r="5" fill="#fff4dc" stroke="#4a3552" stroke-width="2"/><circle cx="100" cy="312" r="5" fill="#fff4dc" stroke="#4a3552" stroke-width="2"/><circle cx="140" cy="304" r="5" fill="#fff4dc" stroke="#4a3552" stroke-width="2"/><circle cx="140" cy="312" r="5" fill="#fff4dc" stroke="#4a3552" stroke-width="2"/></g>']
 ];
 var PDB=PDEC.map(function(it){return [it[3],it[6]]});function pdSetPM(m){PDEC.forEach(function(it,i){var b=PDB[i];if(b[1])it[6]=Math.max(1,Math.round(b[1]*m));else if(b[0]>0)it[3]=Math.round(b[0]*m/10)*10})}var CFGPM=null;pdSetPM(1.5);
-var PSLOT={wall:'牆面',top:'頂部掛飾',left:'左側',right:'右側',floor:'地墊',fest:'🎉 節日款',gem:'💎 鑽石款'};
+var PSLOT={wall:'牆面',top:'頂部掛飾',left:'左側',right:'右側',floor:'地墊',pet:'🐾 寵物用品',fest:'🎉 節日款',gem:'💎 鑽石款'};
 function pdec(){var p=petData();if(!p.dec)p.dec={own:{},on:{}};return p.dec}
 var PDV=null;
 function pdecSvg(){var d=pdec(),s='';PDEC.forEach(function(it){var shown=(PDV&&PDV.slot===it[2])?PDV.id===it[0]:(d.on[it[2]]===it[0]&&d.own[it[0]]);if(shown)s+='<g>'+it[4]+'</g>'});return s}
@@ -4806,27 +4828,34 @@ function petShop(host,redraw){var g=gs(),d=pdec();host.textContent='';
   row.appendChild(b);list.appendChild(row)});
  host.appendChild(list);host.appendChild(h('p','hint','目前金幣 🪙 '+g.coins+'　鑽石 💎 '+g.gems))}
 function petScreen(){var body=frame('寵物小屋');body.appendChild(h('p','hint','載入中…'));loadAv(function(){buildPet(body)})}
+function evo(nm,ns){var o=h('div','evo-ov'),c=h('div','evo-c');c.appendChild(h('div','evo-e','✨'+PSTG[ns].ic+'✨'));c.appendChild(h('h3',null,nm+' 進化了！'));c.appendChild(h('p',null,'來到「'+PSTG[ns].n+'」，光環更閃亮，遊戲經驗值加成提高到 +'+PSTG[ns].x+'%（心情 70 以上）。'));var b=h('button','btn primary','太棒了');b.type='button';b.onclick=function(){o.remove();petScreen()};c.appendChild(b);o.appendChild(c);document.body.appendChild(o)}
 function buildPet(body){PDV=null;body.textContent='';var g=gs(),A=window.AV,E=avState(),p=petTick(),pid=E.pet;
  if(!pid||pid==='none'){body.appendChild(h('p','hint','你還沒有裝備寵物。到「角色商店」裝備一隻寵物，牠就會住在這裡。'));var b0=h('button','btn primary','去角色商店');b0.type='button';b0.onclick=avatarScreen;body.appendChild(b0);return}
  var item=A.find('pet',pid),nm=item?item[1]:'寵物';
  var st=JSON.parse(JSON.stringify(E));var sg=A.stage(st,pid),stage=h('div','pet-stage');
- var svgNS='http://www.w3.org/2000/svg',sv=document.createElementNS(svgNS,'svg');sv.setAttribute('viewBox','0 140 240 180');sv.setAttribute('class','avsvg pet-sv');sv.innerHTML=sg.svg.replace('<g id="petG">','<g id="decG">'+pdecSvg()+'</g><g id="petG">');stage.appendChild(sv);body.appendChild(stage);
- var info=h('div','pet-info'),bars=h('div','pet-bars');info.appendChild(h('b',null,nm+'　Lv'+petLv(p)));var face=h('span','pet-face',petFace(p.mood));info.appendChild(face);body.appendChild(info);
+ var svgNS='http://www.w3.org/2000/svg',sv=document.createElementNS(svgNS,'svg');sv.setAttribute('viewBox','0 140 240 180');sv.setAttribute('class','avsvg pet-sv');sv.innerHTML=sg.svg.replace('<g id="petG">','<g id="decG">'+pdecSvg()+'</g><g id="auG"></g><g id="petG">');stage.appendChild(sv);body.appendChild(stage);
+ var info=h('div','pet-info'),bars=h('div','pet-bars');var stg=PSTG[petStg(petLv(p))];info.appendChild(h('b',null,nm+'　Lv'+petLv(p)+'　'+stg.ic+stg.n));var face=h('span','pet-face',petFace(p.mood));info.appendChild(face);body.appendChild(info);
  var mb=h('div','g-xp'),mi=document.createElement('i');mb.appendChild(mi);var mt=h('small',null,'');bars.appendChild(mt);bars.appendChild(mb);body.appendChild(bars);
- var ft=h('p','hint',''),row=h('div','row');var bf=h('button','btn primary','🍖 餵食'),bp=h('button','btn','🤚 摸摸'),bd=h('button','btn','🏠 裝飾小屋');bf.type=bp.type=bd.type='button';row.appendChild(bf);row.appendChild(bp);row.appendChild(bd);body.appendChild(row);body.appendChild(ft);var shop=h('div','pdec-shop');shop.style.display='none';body.appendChild(shop);bd.onclick=function(){var o=shop.style.display==='none';shop.style.display=o?'block':'none';PDV=null;sv.querySelector('#decG').innerHTML=pdecSvg();if(o)petShop(shop,function(){sv.querySelector('#decG').innerHTML=pdecSvg()})};
- body.appendChild(h('p','hint','複習單字每 10 張、贏一場遊戲，都能換到飼料（每天最多 8 份）。心情 70 以上時，遊戲經驗值 +3%。牠會慢慢變餓，記得常常來看牠。'));
- function paint(){p=petTick();mi.style.width=Math.round(p.mood)+'%';mt.textContent='心情 '+Math.round(p.mood)+' / 100　　飼料 '+p.food+' 份';face.textContent=petFace(p.mood);bf.disabled=p.food<1;ft.textContent=p.mood>=70?'✨ 牠現在很開心（遊戲經驗值 +3%）':'牠有點沒精神，餵牠吃點東西吧'}
+ var ft=h('p','hint',''),row=h('div','row');var bf=h('button','btn primary','🍖 餵食'),bp=h('button','btn','🤚 摸摸'),bd=h('button','btn','🏠 裝飾小屋');bf.type=bp.type=bd.type='button';row.appendChild(bf);row.appendChild(bp);row.appendChild(bd);body.appendChild(row);ft.style.whiteSpace='pre-line';body.appendChild(ft);var shop=h('div','pdec-shop');shop.style.display='none';body.appendChild(shop);bd.onclick=function(){var o=shop.style.display==='none';shop.style.display=o?'block':'none';PDV=null;sv.querySelector('#decG').innerHTML=pdecSvg();if(o)petShop(shop,function(){sv.querySelector('#decG').innerHTML=pdecSvg()})};
+ body.appendChild(h('p','hint','複習單字每 10 張、贏一場遊戲，都能換到飼料（每天最多 8 份）。心情 70 以上時遊戲經驗值會加成（隨進化階段 +3%～+6%）。牠會慢慢變餓，記得常常來看牠。'));
+ function paint(){p=petTick();mi.style.width=Math.round(p.mood)+'%';mt.textContent='心情 '+Math.round(p.mood)+' / 100　　飼料 '+p.food+' 份';face.textContent=petFace(p.mood);bf.disabled=p.food<1;var sl=petLv(p),si=petStg(sl),nx=PSTG[si+1],wm=petWarm();ft.textContent=(p.mood>=70?'✨ 牠現在很開心（遊戲經驗值 +'+PSTG[si].x+'%）':'牠有點沒精神，餵牠吃點東西吧')+'\n🏠 小屋溫馨度 '+wm+'（心情下降變慢 '+Math.round(Math.min(.5,wm*.05)*100)+'%）'+(nx?'\n🌱 再升到 Lv'+nx.from+' 進化成「'+nx.n+'」':'\n👑 已是最高階段')}
  var W=sg.w,maxX=240-W-26,x=Math.max(0,maxX/2),y=0,dir=1,tgt=x,mode='idle',until=0,hop=0,pg=sv.querySelector('#petG'),lastT=performance.now(),alive=true;
+ var auG=sv.querySelector('#auG'),stI=petStg(petLv(p)),stc=PSTG[stI].col;
+ (function(){var s='';if(stI>=1)s+='<ellipse cx="'+(W/2)+'" cy="304" rx="'+(W/2+10)+'" ry="8" fill="'+stc+'" opacity=".45"/>';
+  if(stI>=2)s+='<circle cx="'+(W/2)+'" cy="270" r="'+(W/2+14)+'" fill="'+stc+'" opacity=".16"><animate attributeName="opacity" values=".1;.26;.1" dur="2.4s" repeatCount="indefinite"/></circle>';
+  if(stI>=2)for(var k=0;k<4;k++)s+='<text x="'+(W/2+(k-1.5)*(W/3))+'" y="'+(236+(k%2)*14)+'" font-size="10" text-anchor="middle" opacity=".9">✨<animate attributeName="opacity" values="0;1;0" dur="'+(1.4+k*.4)+'s" repeatCount="indefinite"/></text>';
+  if(stI>=3)s+='<text x="'+(W/2)+'" y="226" font-size="20" text-anchor="middle">👑</text>';
+  auG.innerHTML=s})();
  function layer(){if(!alive||!pg.isConnected){alive=false;return}var n=performance.now(),dt=Math.min(.1,(n-lastT)/1000);lastT=n;
   if(mode==='idle'&&n>until){mode='walk';tgt=Math.random()*maxX;if(Math.abs(tgt-x)<14)tgt=Math.random()<.5?0:maxX}
   if(mode==='walk'){var sp=p.mood<20?10:26,dx=tgt-x;if(Math.abs(dx)<2){mode='idle';until=n+1200+Math.random()*2600}else{dir=dx>0?1:-1;x+=dir*Math.min(Math.abs(dx),sp*dt)}}
   var bob=mode==='walk'?Math.abs(Math.sin(n/120))*3:Math.sin(n/500)*1.2;if(hop>0){hop-=dt*2.4;bob+=Math.sin(Math.max(0,hop)*Math.PI)*16}
-  pg.setAttribute('transform','translate('+(x+(dir<0?W+0:0)).toFixed(1)+' '+(-bob).toFixed(1)+') scale('+dir+' 1)');requestAnimationFrame(layer)}
+  pg.setAttribute('transform','translate('+(x+(dir<0?W+0:0)).toFixed(1)+' '+(-bob).toFixed(1)+') scale('+dir+' 1)');auG.setAttribute('transform','translate('+x.toFixed(1)+' '+(-bob).toFixed(1)+')');requestAnimationFrame(layer)}
  requestAnimationFrame(layer);
  function heart(){var e=h('div','pet-heart','💗');e.style.left=(8+(x+W/2+12)/240*84)+'%';stage.appendChild(e);setTimeout(function(){e.remove()},1100)}
  pg.style.cursor='pointer';sv.onclick=function(){hop=1;heart();var t=D.today();if(p.taps.d!==t)p.taps={d:t,n:0};if(p.taps.n<PET_TAP_MAX){p.taps.n++;p.mood=Math.min(100,p.mood+1.5)}D.save();paint()};
  bp.onclick=function(){sv.onclick()};
- bf.onclick=function(){if(p.food<1)return;p.food--;p.fed=(p.fed||0)+1;p.mood=Math.min(100,p.mood+25);hop=1;heart();sfx('ok');D.save();paint();if(p.fed%5===0)D.toast('🎉 '+nm+' 升到 Lv'+petLv(p)+'！')};
+ bf.onclick=function(){if(p.food<1)return;p.food--;p.fed=(p.fed||0)+1;p.mood=Math.min(100,p.mood+25);hop=1;heart();sfx('ok');D.save();paint();if(p.fed%5===0){var nl=petLv(p),ns=petStg(nl);D.toast('🎉 '+nm+' 升到 Lv'+nl+'！');if(ns>petStg(nl-1)){sfx('up');evo(nm,ns)}}};
  paint();p.t=Date.now();D.save()}
 
 /* ---------- 單字探險地圖（原型） ---------- */
@@ -5094,8 +5123,8 @@ function tower(){
   function floor(){body.textContent='';hdr=h('div','tw-h');body.appendChild(hdr);var mb=h('div','m-bar'),bi=document.createElement('i');mb.appendChild(bi);bar=bi;body.appendChild(mb);qbox=h('div','tw-q');body.appendChild(qbox);head();S.need=(S.fl%5===0)?2:1;question()}
   function question(){if(S.done)return;var tp='vocab',r=Math.random();if(S.fl>3){if(r>.85&&P.gram.length>=8)tp='gram';else if(r>.7&&P.phrase.length>=8)tp='phrase'}
     var q=mkQ(tp,P);S.cur=q;S.tl=Math.max(7,TL0-Math.floor(S.fl/8))+S.sec;S.t0=performance.now();S.paused=false;head();
-    qbox.textContent='';qbox.appendChild(h('div','hint',q.tag+'・'+q.p));var s=h('div','b-q',q.s);s.style.cssText='font-size:26px;padding:18px 10px;text-align:center;font-weight:700;margin:6px 0';qbox.appendChild(s);
-    var gb=h('div','g-btns');gb.style.gridTemplateColumns='1fr 1fr';var btns=[];q.opts.forEach(function(o){var b=h('button','g-b',o);b.type='button';b.onclick=function(){pick1(o,b)};gb.appendChild(b);btns.push(b)});qbox.appendChild(gb);
+    qbox.textContent='';qbox.appendChild(h('div','hint',q.tag+'・'+q.p));var s=h('div','b-q',q.s);s.style.cssText='font-size:24px;padding:18px 10px;text-align:center;font-weight:700;margin:6px 0;color:var(--ink);word-break:break-word;overflow-wrap:anywhere';qbox.appendChild(s);
+    var gb=h('div','g-btns');gb.style.gridTemplateColumns='minmax(0,1fr) minmax(0,1fr)';var btns=[];q.opts.forEach(function(o){var b=h('button','g-b',o);b.type='button';b.style.cssText='min-width:0;font-size:'+(o.length>14?'15px':o.length>9?'18px':'21px')+';word-break:break-word;overflow-wrap:anywhere;hyphens:auto;padding:12px 6px';b.onclick=function(){pick1(o,b)};gb.appendChild(b);btns.push(b)});qbox.appendChild(gb);
     if(S.lens>0){var lb=h('button','btn small','🔍 刪去兩個錯誤選項（剩 '+S.lens+' 次）');lb.type='button';lb.onclick=function(){if(S.lens<=0||lb.disabled)return;S.lens--;lb.disabled=true;var wr=btns.filter(function(b){return b.textContent!==q.ans&&!b.disabled});shuf(wr).slice(0,2).forEach(function(b){b.disabled=true;b.style.opacity='.25'});head()};qbox.appendChild(lb)}
     S.btns=btns}
   function lock(){(S.btns||[]).forEach(function(b){b.disabled=true})}
@@ -5117,6 +5146,55 @@ function tower(){
     finish({key:'tower',title:C>0?'爬到第 '+C+' 層！':'還沒爬上去…',score:C,xp:Math.max(1,xp),lines:'答對 '+S.ok+' 題　答錯 '+S.bad+'　遺物 '+(S.rel.length?S.rel.map(function(r){return r.ic}).join(''):'無')+(ex>0?'　額外 🪙'+ex:'')+(gm?'　首次到達獎勵 💎'+gm:''),wrong:S.wrong,again:tower})}
   raf(function(now){if(S.done)return false;if(!bar)return;if(S.paused){return}var p=Math.max(0,1-(now-S.t0)/1000/S.tl);bar.style.width=p*100+'%';if(p<=0){S.paused=true;S.bad++;lock();wrong(true)}});
   intro()}
+
+/* ---------- 主線劇情 ---------- */
+var MSC={
+ learn:function(g){return Object.keys((D.S&&D.S.prog)||{}).length},
+ plays:function(g){var n=0;Object.keys(g.g||{}).forEach(function(k){n+=(g.g[k]&&g.g[k].plays)||0});return n},
+ lvl:function(g){return lvl(g.xp)},
+ streak:function(g){return Math.max(g.streak||0,g.maxStreak||0)},
+ ach:function(g){return Object.keys(g.ach||{}).length},
+ boss:function(g){return (g.g.boss&&g.g.boss.wins)||0},
+ tower:function(g){return towerBest(g)},
+ story:function(g){return Object.keys((g.sty&&g.sty.r)||{}).length},
+ pet:function(g){return g.pt?petLv(g.pt):0},
+ mapb:function(g){return Object.keys(g.mapb||{}).length},
+ coins:function(g){return g.maxCoins||g.coins||0},
+ items:function(g){return Object.keys(g.avown||{}).length},
+ decor:function(g){return g.pt&&g.pt.dec?Object.keys(g.pt.dec.own||{}).length:0}};
+var MS=[
+ {t:'序章：迷路的旅人',n:'🦊',nn:'小鈴',talk:['Hallo！你終於來了。我是小鈴，德語冒險團的嚮導。','這片大陸叫「詞語之地」，每一個德文單字都是一顆發光的種子。','先從最簡單的開始吧：學會 20 個單字，種子就會開始發芽。'],goal:['learn',20,'學會 20 個單字'],end:'太好了！你的第一片森林亮起來了。Gut gemacht！',rw:{coins:100}},
+ {t:'第一章：冠詞三兄弟',n:'🦊',nn:'小鈴',talk:['前面的路口住著三兄弟：der、die、das。','他們很愛捉弄旅人，名詞搞錯冠詞就會被趕出村子。','去玩 5 局遊戲，熟悉一下他們的脾氣。'],goal:['plays',5,'玩 5 局任何遊戲'],end:'你對付他們的樣子，好像老手一樣！',rw:{coins:150}},
+ {t:'第二章：書店老闆的委託',n:'📚',nn:'林登老闆',talk:['歡迎光臨，我是林登古書店的老闆。','最近店裡進了一批舊故事，可是沒人讀懂上面的德文。','你能幫我讀完 2 篇故事嗎？不懂的字，點一下就會出現解釋。'],goal:['story',2,'讀完 2 篇故事'],end:'謝謝你！這些故事終於有人讀了。這本小筆記送你。',rw:{coins:200}},
+ {t:'第三章：成為旅人',n:'🦊',nn:'小鈴',talk:['一路上你已經變強了呢。','升到 Lv.5，旅人的行囊才能裝下更多東西。','別急，多玩、多複習，經驗值自然會累積。'],goal:['lvl',5,'升到 Lv.5'],end:'Lv.5！行囊變大了，裡面還多了一顆閃亮的鑽石。',rw:{coins:200,gems:1}},
+ {t:'第四章：小夥伴',n:'🐻',nn:'柏林熊',talk:['嗚～我是柏林熊，住在寵物小屋旁邊。','我餓了，可是口袋沒有飼料……','你能把寵物養到 Lv.3 嗎？複習單字和贏遊戲都能換飼料。'],goal:['pet',3,'寵物升到 Lv.3'],end:'吃飽了！我會一直陪著你冒險。',rw:{coins:200}},
+ {t:'第五章：百字大道',n:'🦊',nn:'小鈴',talk:['前面是「百字大道」，要學會 100 個單字才走得過。','每天一點點，比一次學很多更有效。','記得看看複習頁，快忘掉的字會自動排進來。'],goal:['learn',100,'學會 100 個單字'],end:'一百個了！你的德文種子已經長成小樹林。',rw:{coins:300}},
+ {t:'第六章：Boss 的挑戰書',n:'🐉',nn:'神秘信使',talk:['（一封火漆封印的信飛到你手上）','「聽說有人在學德文。來 Boss 戰找我，用你的弱點字打敗我吧。」','去 Boss 戰贏 1 次。'],goal:['boss',1,'Boss 戰獲勝 1 次'],end:'你打贏了！信使說：「下次我會更強。」',rw:{coins:300,gems:1}},
+ {t:'第七章：勤奮的足跡',n:'🦊',nn:'小鈴',talk:['冒險者最重要的不是天分，而是每天都來。','連續登入 5 天，足跡就會變成一條發光的路。'],goal:['streak',5,'連續學習 5 天'],end:'這條路好亮！你已經有冒險者的習慣了。',rw:{coins:300}},
+ {t:'第八章：徽章收集家',n:'🏅',nn:'徽章匠人',talk:['我專門打造徽章，每一枚都代表一個成就。','先收集 5 枚徽章給我看看吧。','不知道怎麼拿？看看成就頁的說明。'],goal:['ach',5,'解鎖 5 個成就徽章'],end:'手藝不錯！這是我的小小回禮。',rw:{coins:350}},
+ {t:'第九章：探險地圖',n:'🧭',nn:'地圖商人',talk:['旅人，你有看過單字探險地圖嗎？','每一關都有 Boss 守著寶箱。','擊敗 3 個地圖 Boss，我就把寶藏的位置告訴你。'],goal:['mapb',3,'擊敗 3 個地圖 Boss'],end:'厲害！寶藏的位置就在這裡……拿去吧。',rw:{coins:400,gems:2}},
+ {t:'第十章：小屋的布置',n:'🐻',nn:'柏林熊',talk:['我的小屋有點空空的……','你能買 4 件擺設嗎？牆上、地上，什麼都好。','布置得越溫馨，我的心情就掉得越慢。'],goal:['decor',4,'擁有 4 件小屋擺設'],end:'哇～好溫暖！我最喜歡這裡了。',rw:{coins:300}},
+ {t:'第十一章：高塔的傳說',n:'🗼',nn:'守塔人',talk:['遠方有一座無盡之塔，沒有人見過頂端。','一層一題，答錯會受傷，但每三層能拿到遺物。','爬到第 10 層，我就承認你是真正的冒險者。'],goal:['tower',10,'無盡爬塔到第 10 層'],end:'你真的爬上來了。塔頂的風景，等你自己去看。',rw:{coins:500,gems:2}},
+ {t:'第十二章：學者之路',n:'🦊',nn:'小鈴',talk:['不知不覺，你已經學了這麼多。','現在的目標是 300 個單字——到那時，你就能讀懂很多德文的句子了。'],goal:['learn',300,'學會 300 個單字'],end:'300 個！回頭看看，你走了好遠的路。',rw:{coins:600}},
+ {t:'第十三章：百戰勇者',n:'⚔️',nn:'競技場長',talk:['競技場只歡迎經歷過戰鬥的人。','累積玩 50 局遊戲，證明你不是三分鐘熱度。'],goal:['plays',50,'累積玩 50 局遊戲'],end:'漂亮的表現！觀眾都在為你歡呼。',rw:{coins:600}},
+ {t:'第十四章：衣櫃的秘密',n:'👗',nn:'裁縫店老闆娘',talk:['冒險者也要有自己的風格。','去角色商店擁有 10 件衣服、帽子或配件，我幫你量身搭配。'],goal:['items',10,'擁有 10 件角色物品'],end:'真好看！這樣才像個旅人。',rw:{coins:500}},
+ {t:'第十五章：Lv.15 的考驗',n:'🦊',nn:'小鈴',talk:['大家都說 Lv.15 是分水嶺。','過了這關，你就不再是新手了。'],goal:['lvl',15,'升到 Lv.15'],end:'你做到了！從這裡開始，路會更寬廣。',rw:{coins:800,gems:3}},
+ {t:'終章：詞語之地的盡頭',n:'🦊',nn:'小鈴',talk:['其實……我一直沒告訴你。','詞語之地不是用來「學完」的，而是用來「住下去」的。','最後一個願望：學會 1000 個單字。那之後，故事由你自己繼續寫。'],goal:['learn',1000,'學會 1000 個單字'],end:'Herzlichen Glückwunsch！你已經是真正的德語旅人了。謝謝你一路同行。',rw:{coins:2000,gems:10}}];
+function msS(){var g=gs();if(!g.ms)g.ms={c:0};return g.ms}
+function msCur(i){var g=gs(),G=MS[i].goal;return Math.min(G[1],MSC[G[0]](g))}
+function msOpen(){var g=gs(),s=msS(),body=frame('📖 主線劇情');body.textContent='';
+ body.appendChild(h('p','hint','跟著嚮導小鈴冒險，一章一章完成任務。章節進度 '+s.c+' / '+MS.length));
+ var bar=h('div','g-xp'),bi=document.createElement('i');bi.style.width=Math.round(s.c/MS.length*100)+'%';bar.appendChild(bi);body.appendChild(bar);
+ if(s.c>=MS.length){body.appendChild(h('h3',null,'🎉 主線全部完成！'));body.appendChild(h('p','hint','謝謝你一路同行。可以在下方回顧每一章的故事。'))}
+ else{var i=s.c,C=MS[i],card=h('div','ms-card');card.appendChild(h('div','ms-t',C.t));var top=h('div','ms-who');top.appendChild(h('span','ms-av',C.n));top.appendChild(h('b',null,C.nn));card.appendChild(top);
+  var dl=h('div','ms-dl');card.appendChild(dl);C.talk.forEach(function(t){dl.appendChild(h('p','ms-line',t))});
+  var cur=msCur(i),G=C.goal,gb=h('div','ms-goal');gb.appendChild(h('b',null,'🎯 任務：'+G[2]));var pb=h('div','g-xp'),pi=document.createElement('i');pi.style.width=Math.round(cur/G[1]*100)+'%';pb.appendChild(pi);gb.appendChild(pb);gb.appendChild(h('small',null,cur+' / '+G[1]));card.appendChild(gb);
+  var rw=C.rw;card.appendChild(h('p','hint','獎勵：🪙 '+rw.coins+(rw.gems?'　💎 '+rw.gems:'')));
+  var bt=h('button','btn primary',cur>=G[1]?'🎁 完成任務，領取獎勵':'還沒完成');bt.type='button';bt.disabled=cur<G[1];
+  bt.onclick=function(){if(msCur(i)<G[1]||s.c!==i)return;s.c=i+1;g.coins+=rw.coins;if(rw.gems)g.gems+=rw.gems;D.save();sfx('up');msEnd(i)};card.appendChild(bt);body.appendChild(card)}
+ if(s.c>0){body.appendChild(h('h4',null,'📜 回顧'));for(var k=s.c-1;k>=0;k--)(function(k){var b=h('button','sm-b');b.type='button';b.appendChild(h('b',null,MS[k].n+' '+MS[k].t));b.onclick=function(){msEnd(k,1)};body.appendChild(b)})(k)}}
+function msEnd(i,review){var C=MS[i],body=frame('📖 '+C.t,msOpen);body.textContent='';var card=h('div','ms-card');var top=h('div','ms-who');top.appendChild(h('span','ms-av',C.n));top.appendChild(h('b',null,C.nn));card.appendChild(top);C.talk.forEach(function(t){card.appendChild(h('p','ms-line',t))});card.appendChild(h('p','ms-line ms-end',C.end));if(!review)card.appendChild(h('p','g-chip','獎勵：🪙 '+C.rw.coins+(C.rw.gems?'　💎 '+C.rw.gems:'')));var b=h('button','btn primary',(!review&&i+1<MS.length)?'繼續下一章':'返回');b.type='button';b.onclick=msOpen;card.appendChild(b);body.appendChild(card)}
+function msBadge(){var s=msS();if(s.c>=MS.length)return '';var G=MS[s.c].goal;return msCur(s.c)>=G[1]?' 🔴':''}
 /* ---------- hub ---------- */
 var GAMES=[
  {cat:'⚡ 反應',k:'tower',n:'無盡爬塔',ic:'🗼',d:'一層一題往上爬，每 3 層選遺物，看你能爬多高（新）',c:'linear-gradient(135deg,#3b6fd4,#2a2f7a)',go:tower},
@@ -6364,6 +6442,7 @@ function fixHelp(){var h=document.getElementById('tab-help');if(!h||h.dataset.v3
   '<h3>遊戲大廳</h3><div class="box"><ul>'+
   '<li>共 <b>19 種遊戲</b>，分反應、拼字、記憶與配對、測驗四類：冠詞快打、對錯快問、單字氣球、Boss 戰、<b>無盡爬塔</b>、單字打地鼠、單字賽車、字母重組、單字猜猜樂、雪人猜字母、補字母、找錯字、拼字蜂巢、詞庫挑戰、單字接龍、配對消消樂、記憶翻牌、句子重組，加上選擇題測驗。另外有四款<b>季節限定遊戲</b>（見下方賽季說明）。其中<b>詞庫挑戰</b>用約 8.5 萬字的德文字典出題（拼法對不對、這個字存不存在），可自選 A1～C2。</li>'+
   '<li><b>🗼 無盡爬塔</b>：一層一題往上爬，共 3 顆心，答錯或超時扣 1 顆。每過 3 層可從 3 個<b>遺物</b>（護盾、沙漏、復活石、幸運草…）選 1 個；每逢 5 的倍數是<b>精英層</b>，要連答 2 題。首次到達 10／20／30／50 層有 💎 獎勵，到 10、30 層另有成就。</li>'+
+  '<li><b>📖 主線劇情</b>：在「📜 任務」裡。跟著嚮導小鈴一章一章冒險，共 17 章，每章有對話和一個任務（學單字、玩遊戲、升級、養寵物、爬塔…），完成就能領金幣和鑽石；做得到的章節會出現 🔴 紅點。已完成的章節可以回顧。</li>'+
   '<li><b>句子重組</b>：把打亂的單字排成正確句子；所有單字都有例句可以出題。</li>'+
   '<li><b>🎄 賽季</b>：每季（約 3 個月）換一個主題：冬・聖誕市集、春・櫻花祭、夏・海灘假期、秋・啤酒節。大廳最上面的賽季卡片可以看任務、商店和賽季榜。每玩一局遊戲就有積分和季節代幣（每天最多 30 個），代幣可換賽季限定的等級框、稱號，也能換金幣、雙倍 XP 券和鑽石。賽季榜每季歸零，限定品過季就買不到（絕版）。</li>'+
   '<li><b>季節限定遊戲</b>每季開放一款：冬 <b>看圖猜字</b>（新手、簡單選德文；普通要連冠詞一起選；困難要自己拼字；大師要選冠詞再從整排字母拼出來）、春 <b>單字賓果</b>（聽中文找德文，連成線）、夏 <b>句子找錯字</b>（整句裡找拼錯的字）、秋 <b>句子是非題</b>（判斷中文翻譯對不對）。開放後就一直可以玩，限定遊戲的賽季積分和代幣加倍。</li>'+
@@ -6383,7 +6462,7 @@ function fixHelp(){var h=document.getElementById('tab-help');if(!h||h.dataset.v3
   '<li><b>成就</b>分銅、銀、金、傳說四級，升到傳說會刻進名人堂。</li></ul></div>'+
   '<h3>角色、寵物與商店</h3><div class="box"><ul>'+
   '<li><b>角色商店</b>：可選男生或女生、取名字，用金幣買服裝、髮型、帽子、配件、背飾、手持物和背景。稀有度越高越華麗，史詩和傳說會發光，也能依風格篩選。</li>'+
-  '<li><b>🐾 寵物小屋</b>：領養寵物、餵食、互動，寵物會升級。小屋有牆面、頂部、左側、右側、地墊五個位置，各買擺設後可<b>擺上或收起</b>（每個位置同時擺一件），也有「全部擺上／全部收起」按鈕。</li>'+
+  '<li><b>🐾 寵物小屋</b>：領養寵物、餵食、互動，寵物會升級。寵物會隨等級<b>進化</b>：Lv1 幼年期、Lv5 成長期、Lv10 成熟期、Lv20 傳說期，階段越高光環越華麗，心情 70 以上時遊戲經驗值加成也越多（+3%～+6%）。擺設越多<b>小屋溫馨度</b>越高，心情下降越慢（最多 −50%）。新增「🐾 寵物用品」位置和更多擺設。小屋有牆面、頂部、左側、右側、地墊五個位置，各買擺設後可<b>擺上或收起</b>（每個位置同時擺一件），也有「全部擺上／全部收起」按鈕。</li>'+
   '<li><b>👗 衣櫃</b>可換裝，如果某件配件被帽子、頭髮或衣服完全擋住，預覽下方會出現 ⚠️ 提醒，<b>點大廳最上面的角色名片就能直接進入</b>；衣櫃裡也能切換 👩 女生／👨 男生（只顯示該性別能穿、而且你已擁有的東西），<b>📖 收藏圖鑑</b>記錄你收集到的所有東西，包含「🏠 小屋擺設」分類；已收集的擺設在圖鑑裡點一下就能擺上或收起，也有收集 50%、100% 的獎勵。</li>'+
   '<li><b>🎰 扭蛋機</b>：單抽 300 金幣、十連 2,700 金幣，可抽金幣、碎片和商店裝飾，抽到重複的會變成碎片。另外有<b>扭蛋機限定商品</b>（寵物、配飾、帽子、背景等），<b>商店買不到</b>，每次轉有 0.9% 機率出現，而且穿戴時會有<b>金幣或 XP 加成</b>。</li>'+
   '<li>商品價格會隨金幣與鑽石的來源調整，已經買到的東西不受影響。</li>'+
