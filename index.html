@@ -744,6 +744,12 @@ header h1 .lg-hdr{margin-left:0}
 #codeBox input{background:#fff;color:#2a2540;border:1px solid #d8d2f0;border-radius:10px}
 
 .lb-tt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#fff1c9;color:#8a5a00;font-size:11px;font-weight:700;vertical-align:middle}.mt-t.on{outline:2px solid #e0a41a}
+.tw-hero{font-size:64px;text-align:center;margin:8px 0}
+.tw-h{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tw-q .b-q{background:var(--card,#fff);border-radius:14px}
+.tw-r{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border-radius:14px;border:2px solid var(--gold,#c9a227);background:var(--card,#fff);color:inherit;font:inherit}
+.tw-r b{display:block;font-size:17px}.tw-r small{opacity:.75}
+.tw-fb{margin-top:12px;padding:12px;border-radius:12px;background:rgba(194,51,77,.1)}
 
 </style>
 </head>
@@ -4161,7 +4167,7 @@ var D=window.DV;if(!D)return;
 var $=D.$,h=D.el,box=null;
 var RUN=0,RAF=0,IVS=[];
 /* 各遊戲獎勵倍率：越容易刷分的越低，需要動腦或拼字的較高 */
-var GM={blitz:.5,whack:.6,match:.6,memory:.6,balloon:.7,dash:.8,race:.8,spot:.8,fill:.9,hangman:.9,quiz:1,spell:1,sentence:1.1,chain:1.1,boss:1.1,wordle:1.2,hive:1.2};
+var GM={tower:1.1,blitz:.5,whack:.6,match:.6,memory:.6,balloon:.7,dash:.8,race:.8,spot:.8,fill:.9,hangman:.9,quiz:1,spell:1,sentence:1.1,chain:1.1,boss:1.1,wordle:1.2,hive:1.2};
 var DF={newbie:{n:'新手',xp:.4},easy:{n:'簡單',xp:.7},normal:{n:'普通',xp:1},hard:{n:'困難',xp:1.2},master:{n:'大師',xp:1.5}};
 function dif(){var d=(VS.on&&VS.dif)?VS.dif:gs().diff;return DF[d]?d:'normal'}
 function pk(a,b,c){var d=dif();return (d==='easy'||d==='newbie')?a:(d==='hard'||d==='master')?c:b}
@@ -4217,7 +4223,7 @@ function confetti(){var c=h('div','g-conf'),cols=['#d9a21b','#2563b8','#c2334d',
 var TITLES=['新手','見習生','單字獵人','文法偵探','詞彙騎士','德語達人','語言大師'];
 function lvl(xp){return 1+Math.floor(Math.sqrt(xp/40))}
 function need(l){return 40*l*l}
-var ACH=[['first','🎮','初次出擊','玩過任何一個遊戲'],['combo10','🔥','連擊高手','冠詞快打連擊 10'],['match0','🧩','完美配對','配對消消樂零失誤'],['spell0','🔤','拼字達人','字母重組全對且不用提示'],['boss','🐉','屠龍勇者','擊敗 Boss'],['streak3','📅','三日不間斷','每日挑戰連續 3 天'],['quiz','🎓','滿分學霸','選擇題測驗全對'],['lvl5','⭐','Lv.5','升到 5 級'],['hard','💪','挑戰極限','在困難難度完成任一遊戲'],['sent','📝','造句高手','句子重組全對'],['balloon','🎈','神射手','單字氣球連續答對 8 次'],['mem','🧠','過目不忘','記憶翻牌用最少步數過關'],['wd1','🎯','一擊必中','單字猜猜樂 2 次內猜中'],['snow','⛄','雪人守護者','猜字母一個字都沒猜錯'],['eagle','🦅','火眼金睛','找錯字全對']];
+var ACH=[['tower10','🗼','登塔勇者','無盡爬塔到第 10 層'],['tower30','🏯','塔頂傳說','無盡爬塔到第 30 層'],['first','🎮','初次出擊','玩過任何一個遊戲'],['combo10','🔥','連擊高手','冠詞快打連擊 10'],['match0','🧩','完美配對','配對消消樂零失誤'],['spell0','🔤','拼字達人','字母重組全對且不用提示'],['boss','🐉','屠龍勇者','擊敗 Boss'],['streak3','📅','三日不間斷','每日挑戰連續 3 天'],['quiz','🎓','滿分學霸','選擇題測驗全對'],['lvl5','⭐','Lv.5','升到 5 級'],['hard','💪','挑戰極限','在困難難度完成任一遊戲'],['sent','📝','造句高手','句子重組全對'],['balloon','🎈','神射手','單字氣球連續答對 8 次'],['mem','🧠','過目不忘','記憶翻牌用最少步數過關'],['wd1','🎯','一擊必中','單字猜猜樂 2 次內猜中'],['snow','⛄','雪人守護者','猜字母一個字都沒猜錯'],['eagle','🦅','火眼金睛','找錯字全對']];
 function unlock(k){var g=gs();if(g.ach[k])return;g.ach[k]=1;var a=ACH.filter(function(x){return x[0]===k})[0];if(a)D.toast('🏅 解鎖：'+a[2])}
 
 /* ---------- frame and result ---------- */
@@ -5061,8 +5067,59 @@ function buildAv(body){body.textContent='';
  bBuy.onclick=function(){var c=cost();if(c.bad){D.toast('限時商品已下架');return}if(g.coins<c.t){D.toast('金幣不夠');return}if(g.gems<c.gm){D.toast('鑽石不夠');return}g.coins-=c.t;g.gems-=c.gm;A.CATS.forEach(function(k){var it=A.find(k[0],P[k[0]]);if(it&&!owned(k[0],it))g.avown[k[0]+':'+it[0]]=1;E[k[0]]=P[k[0]]});D.save();sfx('win');confetti();D.toast('購買成功，已穿上');drawGrid();drawCats();refresh()};
  sw(sk,A.SKN,'skin');sw(hc,A.HCS,'hc');drawCats();drawGrid();refresh()}
 
+
+/* ---------- 無盡爬塔 ---------- */
+var TWR=[
+ {id:'shield',ic:'🛡️',n:'護盾',d:'擋下一次答錯（可累積）',f:function(S){S.shield++}},
+ {id:'glass',ic:'⏳',n:'沙漏',d:'每題多 4 秒（可累積）',f:function(S){S.sec+=4}},
+ {id:'heal',ic:'🧪',n:'生命藥水',d:'立刻回 1 顆心（最多 5 顆）',f:function(S){S.hp=Math.min(5,S.hp+1)}},
+ {id:'fire',ic:'🔥',n:'連擊之火',d:'連擊 3 以上時，每層額外 +2 🪙（可累積）',f:function(S){S.fire++}},
+ {id:'lens',ic:'🔍',n:'放大鏡',d:'獲得 3 次「刪去兩個錯誤選項」',f:function(S){S.lens+=3}},
+ {id:'bag',ic:'💰',n:'金幣袋',d:'結算金幣 +25%（可累積）',f:function(S){S.bag++}},
+ {id:'luck',ic:'🍀',n:'幸運草',d:'答對時 12% 機率一次上升 2 層（可累積）',f:function(S){S.luck+=.12}},
+ {id:'bolt',ic:'⚡',n:'閃電',d:'每連續答對 5 題回 1 顆心',f:function(S){S.bolt=1}},
+ {id:'stone',ic:'🔮',n:'復活石',d:'心歸零時復活一次（回 1 顆心）',f:function(S){S.rev++}},
+ {id:'book',ic:'📖',n:'經驗書',d:'結算 XP +30%（可累積）',f:function(S){S.book++}}];
+function towerBest(g){var m=0;['tower','tower-newbie','tower-easy','tower-hard','tower-master'].forEach(function(k){m=Math.max(m,(g.g[k]&&g.g[k].best)||0)});return m}
+function tower(){
+  var g=gs(),P=qPools();if(P.words.length<12){D.toast('單字太少，請放寬範圍篩選');return}
+  var body=frame('無盡爬塔'),run=RUN,TL0=pk(18,14,11);
+  var S={fl:1,hp:3,combo:0,shield:0,sec:0,lens:0,bag:0,luck:0,fire:0,bolt:0,rev:0,book:0,ok:0,bad:0,wrong:[],rel:[],need:1,coin:0,cur:null,t0:0,tl:TL0,paused:true,done:false,streak5:0};
+  function intro(){body.textContent='';body.appendChild(h('div','tw-hero','🗼'));body.appendChild(h('h3',null,'無盡爬塔'));
+    body.appendChild(h('p','hint','一層一題，答對就往上爬。答錯或超時會扣 1 顆心（共 3 顆）。每過 3 層可以從 3 個遺物裡選 1 個；每逢 5 的倍數是「精英層」，要連答 2 題才能通過。看你能爬多高！'));
+    body.appendChild(h('p','hint','🏆 你的最高紀錄：第 '+towerBest(g)+' 層　（首次到達 10／20／30／50 層有 💎 獎勵）'));
+    var b=h('button','btn primary','開始爬塔');b.type='button';b.onclick=function(){S.paused=false;floor()};body.appendChild(b)}
+  var bar=null,hdr=null,qbox=null;
+  function head(){hdr.textContent='';hdr.appendChild(h('span','g-chip','🗼 第 '+S.fl+' 層'+(S.fl%5===0?'（精英 '+(2-S.need+1)+'/2）':'')));hdr.appendChild(h('span','g-chip','❤️'.repeat(S.hp)+'🖤'.repeat(Math.max(0,3-S.hp))));if(S.shield)hdr.appendChild(h('span','g-chip','🛡️×'+S.shield));if(S.lens)hdr.appendChild(h('span','g-chip','🔍×'+S.lens));if(S.combo>=2)hdr.appendChild(h('span','g-chip','🔥 連擊 ×'+S.combo));if(S.rel.length){var rl=h('span','g-chip',S.rel.map(function(r){return r.ic}).join(''));rl.title=S.rel.map(function(r){return r.n}).join('、');hdr.appendChild(rl)}}
+  function floor(){body.textContent='';hdr=h('div','tw-h');body.appendChild(hdr);var mb=h('div','m-bar'),bi=document.createElement('i');mb.appendChild(bi);bar=bi;body.appendChild(mb);qbox=h('div','tw-q');body.appendChild(qbox);head();S.need=(S.fl%5===0)?2:1;question()}
+  function question(){if(S.done)return;var tp='vocab',r=Math.random();if(S.fl>3){if(r>.85&&P.gram.length>=8)tp='gram';else if(r>.7&&P.phrase.length>=8)tp='phrase'}
+    var q=mkQ(tp,P);S.cur=q;S.tl=Math.max(7,TL0-Math.floor(S.fl/8))+S.sec;S.t0=performance.now();S.paused=false;head();
+    qbox.textContent='';qbox.appendChild(h('div','hint',q.tag+'・'+q.p));var s=h('div','b-q',q.s);s.style.cssText='font-size:26px;padding:18px 10px;text-align:center;font-weight:700;margin:6px 0';qbox.appendChild(s);
+    var gb=h('div','g-btns');gb.style.gridTemplateColumns='1fr 1fr';var btns=[];q.opts.forEach(function(o){var b=h('button','g-b',o);b.type='button';b.onclick=function(){pick1(o,b)};gb.appendChild(b);btns.push(b)});qbox.appendChild(gb);
+    if(S.lens>0){var lb=h('button','btn small','🔍 刪去兩個錯誤選項（剩 '+S.lens+' 次）');lb.type='button';lb.onclick=function(){if(S.lens<=0||lb.disabled)return;S.lens--;lb.disabled=true;var wr=btns.filter(function(b){return b.textContent!==q.ans&&!b.disabled});shuf(wr).slice(0,2).forEach(function(b){b.disabled=true;b.style.opacity='.25'});head()};qbox.appendChild(lb)}
+    S.btns=btns}
+  function lock(){(S.btns||[]).forEach(function(b){b.disabled=true})}
+  function pick1(o,b){if(S.done||S.paused)return;var q=S.cur;S.paused=true;lock();if(o===q.ans){b.style.background='#2c8a57';b.style.color='#fff';right()}else{S.bad++;b.style.background='#c2334d';b.style.color='#fff';(S.btns||[]).forEach(function(x){if(x.textContent===q.ans){x.style.background='#2c8a57';x.style.color='#fff'}});wrong(false)}}
+  function right(){sfx('ok');S.ok++;S.combo++;S.streak5++;if(S.fire&&S.combo>=3){S.coin+=2*S.fire}
+    if(S.bolt&&S.streak5>=5){S.streak5=0;if(S.hp<5){S.hp++;D.toast('⚡ 閃電：回 1 顆心')}}
+    S.need--;setTimeout(function(){if(S.done||run!==RUN)return;if(S.need>0){head();question();return}
+      var up=(Math.random()<S.luck)?2:1;if(up===2)D.toast('🍀 幸運草：一次上 2 層！');var cleared=S.fl;S.fl+=up;S.coin+=Math.min(6,1+Math.floor(cleared/5));
+      if(Math.floor((S.fl-1)/3)>Math.floor((cleared-1)/3)||(cleared%3===0))relic();else floor()},450)}
+  function wrong(to){var q=S.cur;S.combo=0;S.streak5=0;S.wrong.push(q.c);var lost=true;if(S.shield>0){S.shield--;lost=false;D.toast('🛡️ 護盾擋下了這次答錯')}else{S.hp--;sfx('bad');buzz(80)}
+    var rv=false;if(S.hp<=0&&S.rev>0){S.rev--;S.hp=1;rv=true;D.toast('🔮 復活石發動，回 1 顆心')}
+    head();var f=h('div','tw-fb');f.appendChild(h('p',null,(to?'⏰ 時間到！':'✘ 答錯了')+'　正確答案：'+q.ans));if(q.note)f.appendChild(h('p','hint',q.note));
+    var b=h('button','btn primary',S.hp<=0?'看結果':'繼續');b.type='button';b.onclick=function(){if(S.hp<=0)end();else question()};f.appendChild(b);qbox.appendChild(f)}
+  function relic(){S.paused=true;body.textContent='';body.appendChild(h('h3',null,'🎁 選一個遺物（已爬到第 '+(S.fl-1)+' 層）'));var opts=shuf(TWR.slice()).slice(0,3);
+    opts.forEach(function(r){var c=h('button','tw-r');c.type='button';c.appendChild(h('b',null,r.ic+' '+r.n));c.appendChild(h('small',null,r.d));c.onclick=function(){r.f(S);S.rel.push(r);sfx('up');floor()};body.appendChild(c)})}
+  function end(){if(S.done)return;S.done=true;S.paused=true;var C=S.fl-1,gm=0;[[10,2],[20,3],[30,5],[50,10]].forEach(function(m){g.twm=g.twm||{};if(C>=m[0]&&!g.twm[m[0]]){g.twm[m[0]]=1;gm+=m[1]}});if(gm)g.gems+=gm;
+    var ex=S.coin+Math.round(C*3*.25*S.bag);if(ex>0)g.coins+=ex;D.save();if(C>=10)unlock('tower10');if(C>=30)unlock('tower30');
+    var xp=Math.round((C*2.5+S.ok*.5)*(1+.3*S.book));
+    finish({key:'tower',title:C>0?'爬到第 '+C+' 層！':'還沒爬上去…',score:C,xp:Math.max(1,xp),lines:'答對 '+S.ok+' 題　答錯 '+S.bad+'　遺物 '+(S.rel.length?S.rel.map(function(r){return r.ic}).join(''):'無')+(ex>0?'　額外 🪙'+ex:'')+(gm?'　首次到達獎勵 💎'+gm:''),wrong:S.wrong,again:tower})}
+  raf(function(now){if(S.done)return false;if(!bar)return;if(S.paused){return}var p=Math.max(0,1-(now-S.t0)/1000/S.tl);bar.style.width=p*100+'%';if(p<=0){S.paused=true;S.bad++;lock();wrong(true)}});
+  intro()}
 /* ---------- hub ---------- */
 var GAMES=[
+ {cat:'⚡ 反應',k:'tower',n:'無盡爬塔',ic:'🗼',d:'一層一題往上爬，每 3 層選遺物，看你能爬多高（新）',c:'linear-gradient(135deg,#3b6fd4,#2a2f7a)',go:tower},
  {cat:'⚡ 反應',k:'dash',n:'冠詞快打',ic:'⚡',d:'單字往下掉，快點對 der／die／das',c:'linear-gradient(135deg,#2563b8,#1b3f8a)',go:function(){dash('free')}},
  {cat:'⚡ 反應',k:'blitz',n:'對錯快問',ic:'⏱️',d:'限時判斷這組對不對',c:'linear-gradient(135deg,#e5622f,#a83a10)',go:blitz},
  {cat:'⚡ 反應',k:'balloon',n:'單字氣球',ic:'🎈',d:'戳破對的德文氣球',c:'linear-gradient(135deg,#d4506a,#8c2a5a)',go:balloons},
@@ -6305,7 +6362,8 @@ function fixHelp(){var h=document.getElementById('tab-help');if(!h||h.dataset.v3
   '<dt>大師（×1.5）</dt><dd>較難的 B1、B2、C1、C2。最高獎勵，也最考驗字彙量。</dd></dl>'+
   '<p class="hint">難度越高 XP 越多。若某個範圍的字不夠，遊戲會自動用其他字補足。</p></div>'+
   '<h3>遊戲大廳</h3><div class="box"><ul>'+
-  '<li>共 <b>18 種遊戲</b>，分反應、拼字、記憶與配對、測驗四類：冠詞快打、對錯快問、單字氣球、Boss 戰、單字打地鼠、單字賽車、字母重組、單字猜猜樂、雪人猜字母、補字母、找錯字、拼字蜂巢、詞庫挑戰、單字接龍、配對消消樂、記憶翻牌、句子重組，加上選擇題測驗。另外有四款<b>季節限定遊戲</b>（見下方賽季說明）。其中<b>詞庫挑戰</b>用約 8.5 萬字的德文字典出題（拼法對不對、這個字存不存在），可自選 A1～C2。</li>'+
+  '<li>共 <b>19 種遊戲</b>，分反應、拼字、記憶與配對、測驗四類：冠詞快打、對錯快問、單字氣球、Boss 戰、<b>無盡爬塔</b>、單字打地鼠、單字賽車、字母重組、單字猜猜樂、雪人猜字母、補字母、找錯字、拼字蜂巢、詞庫挑戰、單字接龍、配對消消樂、記憶翻牌、句子重組，加上選擇題測驗。另外有四款<b>季節限定遊戲</b>（見下方賽季說明）。其中<b>詞庫挑戰</b>用約 8.5 萬字的德文字典出題（拼法對不對、這個字存不存在），可自選 A1～C2。</li>'+
+  '<li><b>🗼 無盡爬塔</b>：一層一題往上爬，共 3 顆心，答錯或超時扣 1 顆。每過 3 層可從 3 個<b>遺物</b>（護盾、沙漏、復活石、幸運草…）選 1 個；每逢 5 的倍數是<b>精英層</b>，要連答 2 題。首次到達 10／20／30／50 層有 💎 獎勵，到 10、30 層另有成就。</li>'+
   '<li><b>句子重組</b>：把打亂的單字排成正確句子；所有單字都有例句可以出題。</li>'+
   '<li><b>🎄 賽季</b>：每季（約 3 個月）換一個主題：冬・聖誕市集、春・櫻花祭、夏・海灘假期、秋・啤酒節。大廳最上面的賽季卡片可以看任務、商店和賽季榜。每玩一局遊戲就有積分和季節代幣（每天最多 30 個），代幣可換賽季限定的等級框、稱號，也能換金幣、雙倍 XP 券和鑽石。賽季榜每季歸零，限定品過季就買不到（絕版）。</li>'+
   '<li><b>季節限定遊戲</b>每季開放一款：冬 <b>看圖猜字</b>（新手、簡單選德文；普通要連冠詞一起選；困難要自己拼字；大師要選冠詞再從整排字母拼出來）、春 <b>單字賓果</b>（聽中文找德文，連成線）、夏 <b>句子找錯字</b>（整句裡找拼錯的字）、秋 <b>句子是非題</b>（判斷中文翻譯對不對）。開放後就一直可以玩，限定遊戲的賽季積分和代幣加倍。</li>'+

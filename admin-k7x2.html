@@ -99,7 +99,7 @@ function ago(d){return d===0?'今天':d+' 天前'}
 function dstr(d){var x=new Date(Date.now()-d*864e5);return (x.getMonth()+1)+'/'+x.getDate()}
 var DB,tab='ov',rkKey='coins',sortK='last',sortD=1,q='';
 /* ============ 畫面 ============ */
-var TABS=[['ov','總覽'],['rk','排行榜'],['pl','玩家'],['sx','熱度統計'],['fd','玩家回饋'],['us','用量提醒'],['cf','遊戲設定']];
+var TABS=[['ov','總覽'],['rk','排行榜'],['pl','玩家'],['sx','熱度統計'],['fd','玩家回饋'],['us','用量提醒'],['vr','版本'],['cf','遊戲設定']];
 function drawTabs(){$('tabs').innerHTML='';TABS.forEach(function(t){var b=document.createElement('button');b.textContent=t[1];b.className=t[0]===tab?'on':'';b.onclick=function(){tab=t[0];drawTabs();draw()};$('tabs').appendChild(b)})}
 function trend(cur,prev){if(!prev)return'';var p=Math.round((cur-prev)/prev*100);return'<i class="'+(p>=0?'up':'dn')+'">'+(p>=0?'▲':'▼')+Math.abs(p)+'% 較昨日</i>'}
 function lineChart(vals,labels,color){
@@ -261,8 +261,61 @@ function us(){var e=usEst(),RD=50000,WR=20000,cap=Math.floor(Math.min(RD/e.rdP,W
    '<div class="card"><h2>怎麼看實際用量</h2><ol style="padding-left:20px;line-height:1.8"><li><a href="https://console.firebase.google.com/project/'+CONFIG.firebase.projectId+'/usage" target="_blank" rel="noopener">打開 Firebase 用量頁</a>，看「Firestore」的讀取、寫入次數。</li><li>方案是 Spark（免費）時，超過額度只會暫時無法讀寫，<b>不會被收費</b>；隔天（太平洋時間午夜）額度會重置。</li><li>若玩家變多、估算超過 60%，可以：把雲端同步檢查從 30 秒改長，或升級 Blaze 並設定預算提醒。</li></ol></div>';
   return h}
 function usBind(){var i=$('usm');if(i)i.onchange=function(){USM=Math.max(1,Math.min(600,+i.value||20));try{localStorage.setItem('dvusm',USM)}catch(e){}draw()}}
+
+/* ============ 版本紀錄（每次更新後在這裡新增一筆） ============ */
+var VERS=[
+{v:'1.8.0',d:'2027/01/02',t:'新玩法：無盡爬塔',c:[
+ ['新增','無盡爬塔：一層一題往上爬，每 3 層三選一遺物（10 種），每 5 層精英關'],
+ ['新增','首次到達 10／20／30／50 層的 💎 獎勵，以及登塔勇者、塔頂傳說成就'],
+ ['改善','遊戲數增加為 19 種，說明頁同步更新']]},
+{v:'1.7.0',d:'2027/01/01',t:'連載查字、音效與小修',c:[
+ ['修正','年度連載點單字沒有反應（閱讀頁漏掉解釋欄）'],
+ ['新增','點單字時顯示詞性（名詞、動詞、形容詞…），連載與所有故事共約 1.1 萬個字'],
+ ['新增','按鈕音效：輕點「嗒」、確認「叮」、解鎖與升級旋律、扭蛋音效'],
+ ['新增','頂端跑馬燈；Google 登入成功後跳出提醒'],
+ ['修正','登入後取名字按「確定」沒反應；名字重複時的提示直接顯示在視窗內'],
+ ['改善','重畫「前衝飛揚頭」髮型'],
+ ['新增','衣櫃：配件被帽子、頭髮或衣服完全擋住時顯示 ⚠️ 提醒']]},
+{v:'1.6.0',d:'2026/12/31',t:'稱號系統與連載擴充',c:[
+ ['新增','稱號系統：60 個稱號（15 個徽章＋12 條成就軌道），大廳與排行榜顯示'],
+ ['新增','年度連載補寫 1 月 31 章台北序章，共 396 章（2027/1/1～2028/1/31），節日章節對準真實日期'],
+ ['新增','點大廳角色名片直接進入衣櫃；衣櫃可切換男生／女生'],
+ ['新增','後台「用量提醒」分頁（估算 Firebase 讀寫用量）'],
+ ['修正','iPhone 靜音開關造成網頁沒有聲音'],
+ ['新增','後台「版本」頁面']]},
+{v:'1.5.0',d:'2026/12/31',t:'同步與載入速度',c:[
+ ['改善','雲端同步：有變動數秒內上傳、每 30 秒檢查、離開頁面時上傳'],
+ ['改善','兩台裝置合併規則：以最近變動為準，並合併擁有的道具與成就'],
+ ['修正','登入後出現重複玩家；登出會清空這台裝置的進度'],
+ ['新增','故事點字查詢補齊約 6,500 個字的註解'],
+ ['改善','載入速度：拆分大檔案、延後載入頭像與題庫（快速版）'],
+ ['改善','後台加入重新整理按鈕與自動更新']]},
+{v:'1.4.0',d:'2026/12/30',t:'Google 登入與排行榜管理',c:[
+ ['新增','Google 登入與雲端存檔'],
+ ['改善','排行榜只收登入的玩家；登入後必須先取名字（名字不可重複）'],
+ ['新增','LINE、IG 等內建瀏覽器的登入警告'],
+ ['改善','Firebase 規則：玩家只能改自己的資料']]},
+{v:'1.3.0',d:'2026/12',t:'故事、扭蛋與年度連載',c:[
+ ['新增','故事閱讀、填空與測驗；年度連載《未寄出的信》'],
+ ['新增','扭蛋機、每日隨機事件、錯題本'],
+ ['新增','賽季系統與四款季節限定遊戲']]},
+{v:'1.2.0',d:'2026/12',t:'對戰與排行榜',c:[
+ ['新增','雙人對戰（PeerJS）、勝場榜、表情'],
+ ['新增','排行榜（Firebase）、玩家回饋、後台管理頁'],
+ ['新增','單字探險地圖與 Boss、💎 鑽石']]},
+{v:'1.1.0',d:'2026/12',t:'遊戲化',c:[
+ ['新增','18 種遊戲、詞庫挑戰，5 種難度'],
+ ['新增','經驗值與等級、徽章、每日任務、金幣與商店'],
+ ['新增','Q 版角色、衣櫃、寵物小屋']]},
+{v:'1.0.0',d:'2026/12',t:'單字本上線',c:[
+ ['新增','三本課本（依課次）、Goethe 字表、擴充字庫、自訂單字'],
+ ['新增','間隔複習、選擇題測驗、統計與瀏覽']]}];
+var VTAG={'新增':'#2c8a57','改善':'#2563b8','修正':'#c2334d'};
+function vr(){var h='<div class="card"><h2>版本紀錄　目前版本 v'+VERS[0].v+'</h2><p class="note">最新的在最上面。之後每次更新，我會在這裡新增一筆。</p></div>';
+ VERS.forEach(function(x,i){h+='<div class="card"><h2>v'+x.v+'　<small style="font-weight:400;color:#667">'+x.d+'</small></h2><p style="margin:0 0 8px"><b>'+x.t+'</b>'+(i===0?'　<span style="background:#ffe08a;color:#7a4b00;border-radius:99px;padding:1px 8px;font-size:12px">最新</span>':'')+'</p><ul style="padding-left:18px;line-height:1.7;margin:0">'+x.c.map(function(c){return '<li><span style="display:inline-block;min-width:38px;text-align:center;font-size:12px;color:#fff;background:'+VTAG[c[0]]+';border-radius:6px;padding:0 5px;margin-right:6px">'+c[0]+'</span>'+c[1]+'</li>'}).join('')+'</ul></div>'});
+ return h}
 function draw(){
-  var v=$('view');v.innerHTML=({ov:ov,rk:rk,pl:pl,tl:tl,cf:cf,sx:sx,fd:fd,us:us})[tab]();
+  var v=$('view');v.innerHTML=({ov:ov,rk:rk,pl:pl,tl:tl,cf:cf,sx:sx,fd:fd,us:us,vr:vr})[tab]();
   cfBind();sxBind();fdBind();plBind();usBind();var ob=$('admoff');if(ob)ob.onclick=function(){try{localStorage.removeItem('dvadmin')}catch(e){}draw()};v.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){rkKey=b.dataset.k;draw()}});
   v.querySelectorAll('th[data-s]').forEach(function(t){t.onclick=function(){var k=t.dataset.s;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=k==='name'||k==='last'?1:-1}draw()}});
   var sq=$('sq');if(sq)sq.oninput=function(){q=sq.value;var p=sq.selectionStart;draw();var n=$('sq');n.focus();n.setSelectionRange(p,p)}}
