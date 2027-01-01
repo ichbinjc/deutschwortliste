@@ -5253,13 +5253,13 @@ function relay(){
   function mk(side,c){var b=h('button','m-t '+side,side==='de'?label(c):sz(c.z));b.type='button';var x={c:c,side:side,el:b};b.onclick=function(){tap(x)};return x}
   function info(){$('rI').textContent='❤️'.repeat(st.hp)+'🖤'.repeat(3-st.hp)+'　'+(st.combo>=2?'🔥 ×'+st.combo+'　':'')+'已配對 '+st.ok+' 組'}
   function paint(){var g=$('rG');g.textContent='';var rs=R.slice();for(var i=0;i<K;i++){g.appendChild(L[i].el);g.appendChild(rs[i].el)}}
-  var cs=[];for(var i=0;i<K;i++)cs.push(fresh());L=cs.map(function(c){return mk('de',c)});R=shuf(cs.slice()).map(function(c){return mk('zh',c)});paint();info();
+  var cs=[];for(var i=0;i<K;i++)cs.push(fresh());L=cs.map(function(c){return mk('de',c)});R=shuf(cs.slice()).map(function(c){return mk('zh',c)});for(var q=0;q<30&&R.some(function(r,i){return r.c===L[i].c});q++)R=shuf(R);paint();info();
   function tap(x){if(st.done)return;if(st.sel===x){x.el.classList.remove('sel');st.sel=null;return}
     if(!st.sel||st.sel.side===x.side){if(st.sel)st.sel.el.classList.remove('sel');st.sel=x;x.el.classList.add('sel');sfx('tap');return}
     var a=st.sel;st.sel=null;a.el.classList.remove('sel');var d=a.side==='de'?a:x,z=a.side==='zh'?a:x;
     if(d.c===z.c){st.ok++;st.combo++;st.maxC=Math.max(st.maxC,st.combo);var p=10+Math.min(st.combo-1,10)*2;st.score+=p;setScore(st.score);sfx('ok');t0+=1000;
       var nc=fresh(),li=L.indexOf(d),ri=R.indexOf(z);d.el.classList.add('gone');z.el.classList.add('gone');
-      after(260,function(){L[li]=mk('de',nc);R[ri]=mk('zh',nc);if(li!==ri){var tmp=R[li];R[li]=R[ri];R[ri]=tmp}paint();info()});info()}
+      after(260,function(){L[li]=mk('de',nc);R[ri]=mk('zh',nc);if(li===ri){var o=(ri+1+Math.floor(Math.random()*(K-1)))%K,tmp=R[o];R[o]=R[ri];R[ri]=tmp}paint();info()});info()}
     else{st.combo=0;st.hp--;st.wrong.push(d.c);sfx('bad');buzz(80);shake(a.el);shake(x.el);info();if(st.hp<=0)after(500,end)}}
   var t0=performance.now();
   function end(){if(st.done)return;st.done=true;finish({key:'relay',title:'接力結束',score:st.score,xp:Math.round(st.ok*1.5),lines:'配對 '+st.ok+' 組　最高連擊 ×'+st.maxC,wrong:st.wrong,again:relay})}
