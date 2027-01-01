@@ -6032,9 +6032,11 @@ function nmPrompt(){try{var L=lbl(),g=gs();if(!L.g||g.nc||document.getElementByI
   var bx=document.createElement('div');bx.style.cssText='background:#fff;color:#222;border-radius:16px;padding:20px;max-width:340px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.4)';
   bx.innerHTML='<div style="font-size:18px;font-weight:700;margin-bottom:6px">👋 幫你的角色取名字</div><div style="font-size:14px;line-height:1.5;margin-bottom:10px">登入成功！先取一個名字才能開始玩（1～8 字），它同時是你的角色名字和排行榜名字。名字不能和別人重複，確定後要改名需使用改名卡。</div>';
   var inp=document.createElement('input');inp.type='text';inp.maxLength=8;inp.placeholder='角色名字（1～8 字）';inp.style.cssText='width:100%;box-sizing:border-box;font-size:16px;padding:10px;border-radius:10px;border:1px solid #bbb;margin-bottom:10px;color:#222;background:#fff';bx.appendChild(inp);
-  var ok=document.createElement('button');ok.type='button';ok.textContent='確定';ok.style.cssText='width:100%;font-size:16px;padding:12px;border-radius:10px;border:0;background:#2f6bff;color:#fff;font-weight:700';bx.appendChild(ok);
-  ok.onclick=function(){var n=inp.value.replace(/[<>&"]/g,'').trim().slice(0,8);if(!n){D.toast('請輸入名字');return}var er=fbCheck(n,1);if(er){D.toast(er);return}
-    ok.disabled=true;setNameUnique(n,'',function(){lbSetName(n);gs().nc=1;D.save();lbUp(true);ov.remove();D.toast('已設定名字：'+n);try{D.refresh&&D.refresh()}catch(e){}},function(){ok.disabled=false})};
+  var ok=document.createElement('button');ok.type='button';ok.textContent='確定';ok.style.cssText='width:100%;font-size:16px;padding:12px;border-radius:10px;border:0;background:#2f6bff;color:#fff;font-weight:700';var ms=document.createElement('div');ms.style.cssText='min-height:20px;margin:0 0 8px;font-size:14px;font-weight:700;color:#c2334d';bx.insertBefore(ms,inp);bx.appendChild(ok);
+  ok.onclick=function(){var n=inp.value.replace(/[<>&"]/g,'').trim().slice(0,8);ms.style.color='#c2334d';if(!n){ms.textContent='請輸入名字';return}var er=fbCheck(n,1);if(er){ms.textContent=er;return}
+    ok.disabled=true;ok.textContent='檢查名字中…';ms.style.color='#555';ms.textContent='';
+    nameClaim(n,'',function(good){ok.disabled=false;ok.textContent='確定';if(!good){ms.style.color='#c2334d';ms.textContent='「'+n+'」已經有人用了（也可能是你之前測試時取過的），請換一個名字';return}
+      ok.disabled=true;ok.textContent='設定中…';loadAv(function(){try{lbSetName(n);gs().nc=1;D.save();lbUp(true)}catch(e){try{var a=gs().av=gs().av||{};a.name=n;gs().nc=1;D.save()}catch(e2){}}ov.remove();D.toast('已設定名字：'+n);try{D.refresh&&D.refresh()}catch(e){}})})};
   ov.appendChild(bx);document.body.appendChild(ov);setTimeout(function(){inp.focus()},100)}catch(e){}}
 setTimeout(nmPrompt,2500);setInterval(function(){if(document.visibilityState==='visible')nmPrompt()},20000);
 setTimeout(function(){try{var g=gs(),a=g.av,n=a&&a.name;if(n&&n!=='小德'&&!g.nc){nameClaim(n,'',function(ok){if(ok)g.nc=1;else{a.name='';D.toast('你的名字「'+n+'」已被別人使用，請重新取名（免費）')}D.save()})}}catch(e){}},5000);
@@ -6224,7 +6226,7 @@ function gLogin(){if(inApp()){var url=location.href.split('#')[0];try{navigator.
   gLoad(function(){try{if(!firebase.apps.length)firebase.initializeApp({apiKey:CK.key,authDomain:CK.pid+'.firebaseapp.com',projectId:CK.pid});
     firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(function(res){var u=res.user;return u.getIdTokenResult().then(function(tr){
       var L=lbl2();var oU=L.uid,oT=L.tok,wasG=L.g;if(oU&&oT&&!wasG&&oU!==u.uid){try{fetch('https://firestore.googleapis.com/v1/projects/'+CK.pid+'/databases/(default)/documents/players/'+oU,{method:'DELETE',headers:{Authorization:'Bearer '+oT}}).catch(function(){})}catch(e){}}L.tok=tr.token;L.rt=u.refreshToken;L.exp=Date.parse(tr.expirationTime);L.uid=u.uid;L.g=1;L.em=u.email||'';try{localStorage.setItem('dvlb',JSON.stringify(L))}catch(e){}
-      say('同步進度中…');S.prog={};S.custom=[];S.edits={};S.ok={};S.rev={};S.set={};S.game={};D.save();S.game.mt=0;return cPull(u.uid).catch(function(e){if(!/找不到|空的/.test(String(e.message)))throw e}).then(function(){return cPush(true)})}).then(function(){say('登入成功，重新載入中…');setTimeout(function(){location.reload()},800)})})
+      say('同步進度中…');S.prog={};S.custom=[];S.edits={};S.ok={};S.rev={};S.set={};S.game={};D.save();S.game.mt=0;return cPull(u.uid).catch(function(e){if(!/找不到|空的/.test(String(e.message)))throw e}).then(function(){return cPush(true)})}).then(function(){say('登入成功，重新載入中…');try{sessionStorage.setItem('dvwel','1')}catch(x){}setTimeout(function(){location.reload()},800)})})
     .catch(function(e){var L=lbl2();if(L.g&&!L.tok){}say(gErr(e))})}catch(e){say(gErr(e))}},function(e){say(gErr(e))})}
 function lgBar(){var old=$('lgHdr');if(old)old.remove();var old2=$('lgBar');if(old2)old2.remove();var h1=document.querySelector('header h1');if(!h1)return;var L=lbl2();
   var b=el('button','lg-hdr',L.g?'✔ 已登入':'👤 登入');b.type='button';b.id='lgHdr';b.title=L.g?(L.em||'已登入 Google 帳號'):'用 Google 登入，進度自動備份';
@@ -6302,6 +6304,7 @@ function fixHelp(){var h=document.getElementById('tab-help');if(!h||h.dataset.v3
   '<li><b>讀文章時點單字</b>：在故事閱讀和年度連載裡，點任何一個德文字都會顯示中文解釋（人名、地名、動詞變化形、複數形都有）。</li>'+
   '<li>功能選單裡還有<b>🗺️ 單字探險地圖</b>（關卡與 Boss）、<b>🎲 每日事件</b>、<b>🎰 扭蛋機</b>、<b>📚 故事閱讀</b>（含連載）、<b>🗓️ 週任務</b>。</li></ul></div>'+
   '<h3>金幣、鑽石、任務與成就</h3><div class="box"><ul>'+
+  '<li><b>📢 跑馬燈</b>：每個頁面最上方會有一條跑馬燈提醒大家先看說明；用 Google 登入成功後也會跳出同樣的提醒。</li>'+
   '<li><b>🏷️ 稱號</b>：在「成就與排行」→「成就」最上面的按鈕進入。達成成就（15 個徽章、12 條成就軌道的銀／金／傳奇級）就會解鎖稱號，可以戴上一個，顯示在大廳你的名字旁邊，登入 Google 的玩家也會顯示在排行榜名字後面。解鎖新稱號時會跳出提示。</li>'+
   '<li>玩遊戲、複習單字都能賺<b>金幣</b>（複習每天最多 40 枚；遊戲每天前 150 枚全額，超過的部分只算 20%）。容易刷分的遊戲倍率較低，需要拼字或動腦的較高。</li>'+
   '<li><b>💎 鑽石</b>較稀有，可換特別的角色與寵物小屋擺設。來源有：每週寶箱、連續登入第 7 天、成就軌道、單字探險地圖（Boss 首次通關、金寶箱、整張地圖全通）、賽季任務與賽季商店、年度連載的連讀獎勵，以及扭蛋偶爾會抽到。</li>'+
@@ -6363,6 +6366,19 @@ var busy=false;new MutationObserver(function(ms){if(busy)return;busy=true;try{ms
 
 window.DVExtra={panel:panel,goalBar:goalBar};
 })();
+
+/* ===== 跑馬燈 + 登入成功提醒 ===== */
+(function(){var MSG='記得去看說明再來遊玩遊戲喔～🫶🏻';
+ function mq(){if(document.getElementById('dvMq'))return;var hd=document.querySelector('header'),nav=document.getElementById('tabs');if(!hd||!nav)return;
+  var d=document.createElement('div');d.id='dvMq';d.setAttribute('aria-label','提醒：'+MSG);var i=document.createElement('div');i.className='mq-in';var t='📢 '+MSG+'　　　';i.textContent=t+t+t+t;d.appendChild(i);nav.parentNode.insertBefore(d,nav);
+  var st=document.createElement('style');st.textContent='#dvMq{overflow:hidden;white-space:nowrap;margin:8px 0 2px;border-radius:999px;background:rgba(255,214,102,.16);border:1px solid rgba(255,214,102,.45);color:#ffe08a;font-size:14px;font-weight:700;padding:5px 0}#dvMq .mq-in{display:inline-block;animation:dvmq 22s linear infinite}@keyframes dvmq{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){#dvMq .mq-in{animation:none}}';document.head.appendChild(st)}
+ function wel(){var f=0;try{f=sessionStorage.getItem('dvwel');sessionStorage.removeItem('dvwel')}catch(e){}if(!f)return;
+  var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(10,12,30,.72);display:flex;align-items:center;justify-content:center;padding:24px';
+  var c=document.createElement('div');c.style.cssText='background:#fff;color:#1b2140;border-radius:18px;padding:22px 20px;max-width:320px;text-align:center;font-size:17px;line-height:1.6;box-shadow:0 10px 40px rgba(0,0,0,.4)';
+  c.innerHTML='<div style="font-size:40px">🎉</div><b>登入成功！</b><br>'+MSG+'<br><button type="button" style="margin-top:14px;padding:10px 28px;font-size:16px;border:0;border-radius:12px;background:#2563b8;color:#fff">好，我知道了</button>';
+  c.querySelector('button').onclick=function(){o.remove()};o.appendChild(c);document.body.appendChild(o)}
+ function go(){mq();setTimeout(wel,900)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
