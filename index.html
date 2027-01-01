@@ -5180,7 +5180,7 @@ var MS=[
  {t:'第十四章：衣櫃的秘密',n:'👗',nn:'裁縫店老闆娘',talk:['冒險者也要有自己的風格。','去角色商店擁有 10 件衣服、帽子或配件，我幫你量身搭配。'],goal:['items',10,'擁有 10 件角色物品'],end:'真好看！這樣才像個旅人。',rw:{coins:500}},
  {t:'第十五章：Lv.15 的考驗',n:'🦊',nn:'小鈴',talk:['大家都說 Lv.15 是分水嶺。','過了這關，你就不再是新手了。'],goal:['lvl',15,'升到 Lv.15'],end:'你做到了！從這裡開始，路會更寬廣。',rw:{coins:800,gems:3}},
  {t:'終章：詞語之地的盡頭',n:'🦊',nn:'小鈴',talk:['其實……我一直沒告訴你。','詞語之地不是用來「學完」的，而是用來「住下去」的。','最後一個願望：學會 1000 個單字。那之後，故事由你自己繼續寫。'],goal:['learn',1000,'學會 1000 個單字'],end:'Herzlichen Glückwunsch！你已經是真正的德語旅人了。謝謝你一路同行。',rw:{coins:2000,gems:10}}];
-function msS(){var g=gs();if(!g.ms)g.ms={c:0};return g.ms}
+function msS(){var g=gs();if(!g.msn)g.msn={c:0};return g.msn}
 function msCur(i){var g=gs(),G=MS[i].goal;return Math.min(G[1],MSC[G[0]](g))}
 function msOpen(){var g=gs(),s=msS(),body=frame('📖 主線劇情');body.textContent='';
  body.appendChild(h('p','hint','跟著嚮導小鈴冒險，一章一章完成任務。章節進度 '+s.c+' / '+MS.length));
